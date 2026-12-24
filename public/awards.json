@@ -79,8 +79,8 @@
       {
         "id": "rushana",
         "name": "Рушана и Никита",
-        "photo": "/album/rushanna.webp",
-        "head": 50
+        "photo": "/album/pair-rushanna-nikita.webp",
+        "official": true
       },
       {
         "id": "amin",
@@ -109,8 +109,8 @@
       {
         "id": "yan",
         "name": "Янчик и Эмма",
-        "studio": "pairs",
-        "panel": 1
+        "photo": "/album/pair-yan-emma.webp",
+        "official": true
       }
     ]
   },
@@ -178,8 +178,8 @@
       {
         "id": "yan",
         "name": "Янчик",
-        "studio": "gala",
-        "panel": 2
+        "photo": "/album/yan-official.webp",
+        "official": true
       },
       {
         "id": "lesha",
@@ -203,8 +203,8 @@
       {
         "id": "yan",
         "name": "Янчик",
-        "studio": "gala",
-        "panel": 2
+        "photo": "/album/yan-official.webp",
+        "official": true
       },
       {
         "id": "kirill",
@@ -316,8 +316,8 @@
       {
         "id": "yan",
         "name": "Янчик",
-        "studio": "gala",
-        "panel": 2
+        "photo": "/album/yan-official.webp",
+        "official": true
       }
     ]
   },
