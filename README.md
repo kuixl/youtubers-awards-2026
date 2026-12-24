@@ -16,6 +16,8 @@ Node.js 24: `npm ci`, `npm run db`, `npm run dev`. Локальный адрес
 
 Для https://moggawards.duckdns.org сначала настрой DuckDNS и HTTPS. В BotFather открой Web Login у бота. Добавь адрес сайта и https://moggawards.duckdns.org/api/callback/telegram. Если адрес изменится, обнови оба URL и SITE_ORIGIN.
 
+Пока Telegram Web Login не настроен, `ALLOW_MISSING_TELEGRAM=1` разрешает запустить сайт с HTTPS для просмотра номинаций. Для входа через Telegram нужны обе настройки `TELEGRAM_ID` и `TELEGRAM_SECRET`.
+
 В закрытом файле .env на сервере задай SITE_ORIGIN (HTTPS без завершающего слеша), TELEGRAM_ID и TELEGRAM_SECRET из Web Login, ADMIN_TELEGRAM_ID (числовой ID организатора). Запусти npm ci --omit=dev и node --env-file=.env server.mjs. Сохраняй каталог data между обновлениями. SQLite создаётся автоматически. Прокси должен передавать Host и самостоятельно задавать X-Real-IP. Пример Caddy с заменой пути на свой.
 
     moggawards.duckdns.org {

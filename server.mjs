@@ -8,7 +8,11 @@ const local = site.hostname === "127.0.0.1" && site.protocol === "http:";
 if (site.origin !== site.href.slice(0, -1) || (!local && site.protocol !== "https:")) {
   throw Error("SITE_ORIGIN must be an HTTPS origin without a path");
 }
-if (!local && (!process.env.TELEGRAM_ID || !process.env.TELEGRAM_SECRET)) {
+const telegramId = process.env.TELEGRAM_ID;
+const telegramSecret = process.env.TELEGRAM_SECRET;
+const allowMissingTelegram =
+  process.env.ALLOW_MISSING_TELEGRAM === "1" && !telegramId && !telegramSecret;
+if (!local && !allowMissingTelegram && (!telegramId || !telegramSecret)) {
   throw Error("Telegram Web Login credentials are missing");
 }
 process.umask(0o077);
