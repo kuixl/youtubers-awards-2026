@@ -162,7 +162,7 @@ class LocalTrack extends HTMLElement {
 customElements.define("local-track", LocalTrack);
 
 export function attachPlayer(tile, a, i) {
-  if (a.id !== "track" && !(a.id === "meme" && i.id === "double")) return;
+  if (a.id !== "track" && !(a.id === "meme" && ["double","yasmi"].includes(i.id))) return;
   const player = document.createElement("local-track");
   player.dataset.track = i.id;
   player.titleText = i.name;
