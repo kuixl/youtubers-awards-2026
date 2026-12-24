@@ -1,0 +1,461 @@
+/* A single stage with three different focal distances. */
+#vote:has(.category-list) {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse 44% 10% at 50% 64%, #17345480, transparent),
+    radial-gradient(
+      ellipse at 50% 50%,
+      #0e253e 0%,
+      #020812 39%,
+      transparent 72%
+    ),
+    url(edges.webp) center/111% auto no-repeat,
+    #000;
+}
+#vote:has(.category-list) section {
+  width: 100%;
+  min-height: calc(100svh - var(--header));
+  padding: 32px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#vote:has(.category-list) h2 {
+  margin: 0;
+}
+#vote:has(.category-list) .status {
+  margin: 6px auto 12px;
+}
+#vote .category-list {
+  --size: min(34vw, 46svh, 560px);
+  --step: 29vw;
+  --cap: clamp(28px, 2.6vw, 52px);
+  width: 100%;
+  height: calc(var(--size) + 180px);
+  position: relative;
+  display: block;
+  margin: 0;
+  touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+}
+#vote .category {
+  --shift: 0px;
+  --zoom: 1;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 36%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: flex-start;
+  border: 0;
+  background: none;
+  text-align: center;
+  transform: translateX(calc(-50% + var(--shift))) scale(var(--zoom));
+  transform-origin: 50% var(--size);
+  opacity: 1;
+  z-index: 2;
+  transition:
+    transform 0.56s cubic-bezier(0.2, 0.7, 0.15, 1),
+    opacity 0.38s;
+}
+#vote .category[data-slot="-1"] {
+  --shift: calc(-1 * var(--step));
+}
+#vote .category[data-slot="1"] {
+  --shift: var(--step);
+}
+#vote .category:is([data-slot="1"], [data-slot="-1"]) {
+  --zoom: 0.69;
+  opacity: 0.58;
+  z-index: 1;
+}
+#vote .category[data-slot="-2"] {
+  --shift: calc(-2 * var(--step));
+}
+#vote .category[data-slot="2"] {
+  --shift: calc(2 * var(--step));
+}
+#vote .category:is([data-slot="2"], [data-slot="-2"], [data-slot="away"]) {
+  --zoom: 0.45;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+#vote .category[data-slot="away"] {
+  visibility: hidden;
+  transition: none;
+}
+#vote .category .statue {
+  width: var(--size);
+  height: var(--size);
+  flex: none;
+  display: block;
+  background: url(awards-glass.webp) var(--x) var(--y) / 400% 200% no-repeat;
+  mask-image: radial-gradient(ellipse 50% 61%, black 74%, transparent 100%);
+  transition: filter 0.18s;
+  position: relative;
+}
+#vote .category-list {
+  mix-blend-mode: screen;
+}
+#vote .category b {
+  font-size: var(--cap);
+  text-transform: uppercase;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  margin: 12px 0 4px;
+  text-wrap: balance;
+}
+#vote .category small {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+#vote .category .primary {
+  font-size: 17px;
+  max-width: 260px;
+  margin: 0;
+  min-height: 48px;
+}
+#vote .category:not([data-slot="0"]) :is(.primary, small) {
+  visibility: hidden;
+}
+#vote .category-list button {
+  position: absolute;
+  top: calc(var(--size) * 0.54);
+  translate: 0 -50%;
+  width: clamp(50px, 5vw, 84px);
+  height: clamp(46px, 4.6vw, 78px);
+  background: transparent url(arrow.svg) center/contain no-repeat;
+  z-index: 4;
+  transition: filter 0.18s;
+}
+.trophy-next {
+  right: 2.5%;
+}
+.trophy-prev {
+  left: 2.5%;
+  scale: -1 1;
+}
+.category-list button svg {
+  visibility: hidden;
+}
+#vote .trophy-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 17px;
+  letter-spacing: 0.16em;
+  color: var(--ice);
+  margin: 12px 0 0;
+}
+.trophy-count:before,
+.trophy-count:after {
+  content: "";
+  height: 1px;
+  width: 76px;
+  background: linear-gradient(90deg, transparent, #bdeeff);
+}
+.trophy-count:after {
+  scale: -1 1;
+}
+@media (hover: hover) {
+  #vote .category:is([data-slot="1"], [data-slot="-1"]):hover {
+    opacity: 0.9;
+  }
+  .category:hover .statue,
+  .category-list button:hover {
+    filter: brightness(1.3);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .category[data-slot="0"] .statue:after {
+    content: "";
+    position: absolute;
+    width: 26%;
+    aspect-ratio: 1;
+    top: 8%;
+    left: 54%;
+    background:
+      radial-gradient(ellipse 4% 48%, #fff, transparent),
+      radial-gradient(ellipse 48% 4%, #fff, transparent),
+      radial-gradient(closest-side, #b8f0ffb0, transparent);
+    animation: facet 4.4s infinite;
+  }
+}
+@keyframes facet {
+  0%,
+  35%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-15deg);
+  }
+  13% {
+    opacity: 1;
+    transform: scale(1.1) rotate(10deg);
+  }
+}
+html.still #vote .category {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #vote .category {
+    transition: none;
+  }
+}
+#vote .card .art.meme-cover {
+  background: url(memes.webp) var(--x) var(--y) / 400% 200% no-repeat;
+  aspect-ratio: 1;
+}
+#vote .card .art.presenter {
+  background: url(hosts.webp) var(--face) 32% / auto 143% no-repeat;
+  mask-image: radial-gradient(ellipse at center, #000 50%, transparent 75%);
+}
+#vote .grid {
+  row-gap: 50px;
+}
+#vote .nominee {
+  gap: 8px;
+}
+#vote .card b {
+  margin-bottom: 10px;
+}
+#vote .card small {
+  margin-bottom: 20px;
+}
+#vote .card .pick {
+  min-height: 52px;
+}
+#about .extras,
+#memories .extras {
+  gap: 16px;
+  margin-top: 28px;
+}
+#about .extras :is(a, button),
+#memories .extras :is(a, button) {
+  background: transparent url(setting.svg) center/100% 100% no-repeat;
+  min-width: 270px;
+  min-height: 56px;
+  padding: 12px 34px;
+  justify-content: center;
+  font-size: 18px;
+}
+header .actions :is(.channel, #account) {
+  min-height: 46px;
+  min-width: 44px;
+  font-size: 18px;
+  gap: 10px;
+  justify-content: center;
+}
+header .actions .icon {
+  width: 26px;
+  height: 26px;
+  color: #c7eaff;
+}
+#memories,
+#faq {
+  padding-block: clamp(80px, 9vw, 164px);
+  position: relative;
+  isolation: isolate;
+}
+#memories:before,
+#faq:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(edges.webp) center/108% auto no-repeat;
+  mask-image: linear-gradient(transparent, black 18% 82%, transparent);
+}
+#memories:before {
+  scale: -1 1;
+}
+#faq {
+  width: 100%;
+  padding-inline: max(20%, (100% - 1080px) / 2);
+}
+#faq:after {
+  mask-image: linear-gradient(90deg, black 10%, transparent 19% 81%, black 90%),
+    linear-gradient(transparent, black 18% 82%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 900px) {
+  #faq { padding-inline: 7.5%; }
+  #faq:after { content: none; }
+}
+#memories:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20%;
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #86b5da, transparent);
+}
+@media (max-width: 800px) {
+  #vote .category-list {
+    --size: min(63vw, 40svh);
+    --step: 48vw;
+    --cap: clamp(22px, 5.6vw, 32px);
+    height: calc(var(--size) + 192px);
+  }
+  #vote .category {
+    width: 76%;
+  }
+  #vote .category:is([data-slot="1"], [data-slot="-1"]) {
+    --zoom: 0.53;
+  }
+  #vote .category:not([data-slot="0"]) b {
+    visibility: hidden;
+  }
+  #vote .category b {
+    min-height: 2.25em;
+    display: grid;
+    place-items: center;
+    margin-top: 18px;
+    padding: 0 16px;
+  }
+  #vote .category-list button {
+    top: calc(var(--size) + 45px);
+  }
+  #vote .category small {
+    font-size: 15px;
+  }
+  #vote .category .primary {
+    max-width: 224px;
+  }
+  #memories:before {
+    background-size: auto 90%;
+  }
+  #vote .grid {
+    row-gap: 26px;
+  }
+  #about .extras :is(a, button),
+  #memories .extras :is(a, button) {
+    min-width: 254px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 700px) {
+  header .actions {
+    gap: 0;
+  }
+  header .actions .icon {
+    width: 23px;
+    height: 23px;
+  }
+  header .partner {
+    font-size: min(4vw, 20px);
+  }
+}
+@media (max-width: 365px) {
+  header .partner {
+    font-size: 12px;
+  }
+  header .actions :is(.channel, #account) {
+    min-width: 40px;
+  }
+}
+#vote .category[inert] {
+  pointer-events: none;
+}
+#vote .category:is(:hover, :focus-visible) {
+  background: none;
+}
+#vote .category:focus-visible {
+  outline: 0;
+}
+#vote .category:focus-visible .primary {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+#vote .card .art.track-cover {
+  background: url(records.webp) var(--x) var(--y) / 400% 200% no-repeat;
+  aspect-ratio: 1;
+}
+.reel [hidden] {
+  display: none !important;
+}
+#vote-meme .nominee,
+#vote-track .nominee {
+  justify-content: flex-start;
+}
+#vote .nominee .option {
+  min-height: 52px;
+}
+#vote .category-list .trophy-prev {
+  left: 1.5%;
+}
+#vote .category-list .trophy-next {
+  right: 1.5%;
+}
+@media (max-width: 800px) {
+  #vote .category-list {
+    --step: 45vw;
+  }
+  #vote:has(.category-list) {
+    background-size:
+      auto,
+      auto,
+      140% auto;
+  }
+}
+@media (max-height: 690px) and (min-width: 801px) {
+  #vote .category-list {
+    --size: min(33vw, 36svh);
+    height: calc(var(--size) + 154px);
+  }
+  #vote:has(.category-list) section {
+    padding: 20px 0;
+  }
+}
+#vote-meme .card .art:not(.monogram),
+#vote-person .card .art:not(.monogram),
+#vote-hair .card .art:not(.monogram),
+#vote-style .card .art:not(.monogram) {
+  aspect-ratio: 1;
+}
+#vote .art img {
+  object-position: center center;
+}
+#vote-style .nominee .art:not(.monogram) {
+  mask-image: radial-gradient(ellipse at center, black 54%, transparent 75%);
+  clip-path: none;
+}
+#vote-style .card .art.presenter {
+  background-size: auto 118%;
+  background-position: var(--face) 12%;
+}
+@media (min-width: 761px) {
+  #vote-meme .nominee .card {
+    flex: 0 0 auto;
+  }
+  #vote-meme .card small {
+    min-height: 2.8em;
+  }
+  #vote-meme .card b {
+    min-height: 2.4em;
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+  }
+}
+#vote-style .card .art.presenter {
+  background-size: auto 136%;
+  background-position: var(--face) 15%;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 20% 80%, transparent),
+    radial-gradient(ellipse at center, #000 44%, transparent 74%);
+  mask-composite: intersect;
+}

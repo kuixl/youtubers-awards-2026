@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource/el-messiri": "^5.3.1",
+    "gsap": "^3.15.1",
+    "jose": "^6.3.1",
+    "jsmediatags": "^3.9.7",
+    "lucide-static": "^1.96.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "wrangler": "^4.177.0"
+  },
+  "name": "slay-youtubers",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "db": "wrangler d1 execute slay --local --file=schema.sql",
+    "build": "wrangler deploy --dry-run",
+    "test": "node check.mjs"
+  }
+}

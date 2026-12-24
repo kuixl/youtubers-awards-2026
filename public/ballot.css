@@ -1,0 +1,492 @@
+#vote section {
+  width: min(92%, 1120px);
+  scroll-margin-top: 20px;
+}
+#vote h2 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  letter-spacing: 0.025em;
+}
+#vote h2:focus {
+  outline: none;
+}
+#vote .status {
+  margin: 8px auto 24px;
+  color: var(--silver);
+  font-size: 18px;
+}
+.category b {
+  display: block;
+  font: clamp(21px, 1.8vw, 30px)/1.2 Legend;
+  overflow-wrap: anywhere;
+}
+.category small {
+  display: block;
+  font-size: 16px;
+  color: var(--silver);
+  margin-top: 4px;
+}
+#vote .grid {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin: 24px auto 32px;
+}
+.nominee {
+  width: calc((100% - 48px) / 3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+#vote .card {
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  transform: none;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+#vote .card b {
+  font-size: clamp(22px, 1.9vw, 32px);
+  letter-spacing: 0.015em;
+  text-transform: none;
+  text-wrap: balance;
+  padding-bottom: 3px;
+}
+#vote .pick {
+  font-size: 16px;
+  letter-spacing: 0.025em;
+  min-height: 48px;
+}
+#vote .card:before,
+#vote .pick:after {
+  content: none;
+}
+#vote .card .circle {
+  display: none;
+}
+#vote .card[aria-pressed="true"] .circle {
+  display: grid;
+  top: 26px;
+  right: 10%;
+  width: 32px;
+  height: 32px;
+}
+#vote .card[aria-pressed="true"] .pick {
+  background: none;
+  color: var(--ice);
+  filter: none;
+}
+#vote .art,
+.result .art {
+  display: grid;
+  place-items: center;
+  background: none;
+  mask-image: none;
+  max-width: none;
+  aspect-ratio: 5/4;
+  overflow: hidden;
+  clip-path: polygon(
+    8% 0,
+    92% 0,
+    100% 10%,
+    100% 90%,
+    92% 100%,
+    8% 100%,
+    0 90%,
+    0 10%
+  );
+}
+#vote .art {
+  margin-bottom: 20px;
+  transform: none;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+#vote .art.monogram,
+.result .art.monogram {
+  background:
+    linear-gradient(38deg, #75dcff4f 15%, transparent 15% 82%, #d1ffff26 82%),
+    linear-gradient(142deg, #dcfcff4a 12%, transparent 12% 78%, #329de644 78%),
+    conic-gradient(
+      from 25deg at 28% 78%,
+      #184877,
+      #081635 26%,
+      #30608d 39%,
+      #0b2854 40%,
+      #377ba6 75%,
+      #0c234b
+    );
+  color: #d4f5ff;
+  text-shadow: 0 4px 18px #001333;
+  font: clamp(52px, 6vw, 100px)/1 Legend;
+}
+.result .art.monogram {
+  font-size: 24px;
+}
+#vote .option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  max-width: 100%;
+  font-size: 16px;
+}
+#vote .ballot-back {
+  margin: 0 auto 12px;
+}
+#vote .ballot-next {
+  margin: 0 auto;
+}
+#vote .view-video {
+  margin-top: 4px;
+}
+.preview-video {
+  width: 100%;
+  max-height: 60svh;
+}
+@media (max-width: 960px) {
+  .category {
+    padding: 12px;
+    gap: 12px;
+  }
+  .crest {
+    width: 56px;
+  }
+  .crest .icon {
+    width: 26px;
+    height: 26px;
+  }
+  .nominee {
+    width: calc((100% - 24px) / 2);
+  }
+}
+@media (max-width: 760px) {
+  .category-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #vote section {
+    width: min(94%, 520px);
+  }
+  .nominee {
+    width: 100%;
+  }
+  .category small {
+    font-size: 15px;
+  }
+  #vote .card b {
+    font-size: 26px;
+  }
+  #vote .art.monogram {
+    font-size: 72px;
+  }
+}
+@media (max-width: 370px) {
+  .category {
+    gap: 8px;
+    padding: 10px 6px;
+  }
+  .crest {
+    width: 44px;
+  }
+  .crest .icon {
+    width: 21px;
+    height: 21px;
+  }
+  .category b {
+    font-size: 19px;
+  }
+}
+
+/* Keep voting feedback independent of the full-screen ceremony layout. */
+#toast.toast-visible {
+  display: block;
+  z-index: 30;
+  pointer-events: none;
+}
+#vote {
+  background-size:
+    100% 100%,
+    118% auto;
+}
+#vote .card .art.monogram {
+  width: 92px;
+  aspect-ratio: 1;
+  margin: 0 auto 14px;
+  font-size: 36px;
+  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+}
+#vote .nominee:nth-child(3n + 2) .art.monogram {
+  filter: hue-rotate(-15deg);
+}
+#vote .nominee:nth-child(3n) .art.monogram {
+  filter: hue-rotate(12deg);
+}
+@media (max-width: 760px) {
+  #about .extras :is(a, button) {
+    width: 240px;
+    justify-content: center;
+  }
+  #vote .grid {
+    gap: 12px;
+  }
+  #vote .card:has(.monogram) {
+    display: grid;
+    grid-template-columns: min(18vw, 78px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    border-top: 1px solid #33678a88;
+    padding: 16px 0 0;
+  }
+  #vote .card .art.monogram {
+    grid-row: 1 / span 3;
+    width: 100%;
+    margin: 0;
+    font-size: 28px;
+  }
+  #vote .card:has(.monogram) :is(b, small, .pick) {
+    grid-column: 2;
+    margin: 0 auto;
+    min-height: 0;
+  }
+  #vote .card:has(.monogram) b {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+  #vote .card:has(.monogram) small {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  #vote .card:has(.monogram) .pick {
+    font-size: 14px;
+    width: 220px;
+    min-height: 44px;
+    margin-top: 6px;
+  }
+  #vote .card:has(.monogram) .circle {
+    left: 0;
+    top: 10px;
+  }
+  #vote .ballot-next {
+    padding-inline: 28px;
+  }
+}
+#memories {
+  text-align: center;
+  padding: 72px 4vw;
+  background: radial-gradient(ellipse at center, #102842, transparent 67%);
+}
+#memories h2 {
+  margin: 0;
+}
+#memories p,
+.reel p {
+  color: var(--silver);
+  margin: 6px auto 16px;
+}
+.snap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  max-width: 970px;
+  margin: 28px auto;
+}
+.snap img {
+  width: 44%;
+  height: 320px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 24px #0008);
+  rotate: -3deg;
+}
+.snap div {
+  width: 46%;
+}
+.snap blockquote {
+  font-size: clamp(28px, 3.6vw, 54px);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 0 0 16px;
+}
+.snap small,
+.reel small {
+  color: var(--ice);
+  font-size: 17px;
+}
+#memories .option,
+.reel .option {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.art.duet {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 100%;
+  gap: 2px;
+  background-color: #9cdbff;
+}
+.art.duet img { min-width: 0; }
+.art.duet img[src$="/vol2.webp"] { object-position: 50% 18%; }
+.art.duet img[src$="/andrey.webp"] { object-position: 45% 24%; }
+#vote .art.montage {
+  grid-template-columns: 58% 42%;
+  grid-template-rows: 50% 50%;
+  gap: 2px;
+}
+.montage img:first-child {
+  grid-row: 1/3;
+}
+#vote .art img {
+  min-width: 0;
+}
+#vote .reel-open {
+  margin-top: 8px;
+  font-size: 15px;
+  width: min(100%, 236px);
+}
+.reel {
+  text-align: center;
+}
+dialog:has(.reel) {
+  width: min(94vw, 800px);
+  text-align: center;
+}
+.reel .screen {
+  height: min(42svh, 490px);
+  display: grid;
+  place-items: center;
+  grid-template-rows: 100%;
+  grid-template-columns: 100%;
+}
+.reel .screen :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.reel .strip,
+.transport:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px auto;
+}
+#content .strip button {
+  position: relative;
+  width: clamp(42px, 14vw, 72px);
+  aspect-ratio: 1.2;
+  border: 2px solid transparent;
+  padding: 0;
+  margin: 0;
+  opacity: 0.64;
+}
+#content .strip button[aria-pressed="true"] {
+  opacity: 1;
+  border-color: #afeaff;
+}
+.strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.strip .icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  fill: white;
+  filter: drop-shadow(0 1px 3px #000);
+}
+#content .transport .option {
+  width: min(44vw, 196px);
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 15px;
+  gap: 4px;
+}
+#content .transport :is(.prev, .next) {
+  position: static;
+  min-width: 44px;
+  width: 48px;
+  height: 44px;
+  margin: 0;
+  background: transparent url(arrow.svg) center/contain no-repeat;
+  clip-path: none;
+  rotate: 0deg;
+  transform: none;
+}
+#content .transport .prev {
+  scale: -1 1;
+}
+@media (max-width: 700px) {
+  .snap {
+    flex-direction: column;
+    gap: 22px;
+  }
+  .snap img {
+    height: 245px;
+    width: 90%;
+  }
+  .snap div {
+    width: 100%;
+    min-height: 105px;
+  }
+  #memories .option {
+    width: 220px;
+  }
+  .transport:not([hidden]) {
+    gap: 4px;
+  }
+  .reel .screen {
+    height: 36svh;
+  }
+}
+@media (min-width: 901px) and (max-width: 1140px) {
+  header nav {
+    gap: 1.1vw;
+    font-size: 14px;
+  }
+  header .partner {
+    font-size: 19px;
+  }
+}
+#vote-meme .card .art.monogram {
+  width: 64px;
+  font-size: 25px;
+}
+#vote-meme .card small {
+  font-size: 17px;
+  color: #cbdeef;
+  text-wrap: balance;
+  line-height: 1.4;
+}
+#vote .art.montage:has(img[src$="/630.webp"]) img:first-child {
+  object-position: 50% 34%;
+}
+#vote .art.montage img {
+  transition: transform 0.35s ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.still) #vote .card:hover .montage img {
+    transform: scale(1.04);
+  }
+}
+
+/* Event covers and single-video party cards */
+#vote-party .card .art.media-placeholder,#vote-event .card .art.media-placeholder{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#203754 0%,#101d30 55%,#080f1c 100%);border:1px solid #8db5d338;aspect-ratio:5/3;}
+.media-placeholder .icon{width:clamp(42px,5vw,68px);height:clamp(42px,5vw,68px);color:#c4e8fd;opacity:.6;}
+#vote .view-video{width:100%;min-height:52px;margin-top:12px;}
+#vote .view-video:disabled{opacity:.54;cursor:default;pointer-events:none;}
+#vote-pair .card[data-choice="malena"] .art img{object-fit:contain;object-position:center;}
+.preview-video{display:block;width:100%;max-height:72svh;background:#000;object-fit:contain;}

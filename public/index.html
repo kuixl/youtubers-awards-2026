@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Youtubers Awards 2026</title>
+    <link rel="icon" href="/avatar.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="preload" href="/hosts.webp" as="image" />
+    <script defer src="/tags.min.js"></script>
+    <script defer src="/gsap.min.js"></script>
+    <script type="module" src="/app.js"></script>
+    <link rel="stylesheet" href="/night.css" />
+    <link rel="stylesheet" href="/crystal.css" />
+    <link rel="stylesheet" href="/lighting.css" />
+    <link rel="stylesheet" href="/ballot.css" />
+    <link rel="stylesheet" href="/stage.css" />
+    <link rel="stylesheet" href="/player.css" />
+    <script type="module" src="/lighting.js"></script>
+    <link rel="stylesheet" href="/recap.css" />
+    <script type="module" src="/recap.js"></script>
+    <link rel="stylesheet" href="/ceremony.css" />
+    <link rel="stylesheet" href="/motion-plus.css" />
+    <script type="module" src="/motion-plus.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <nav>
+          <button class="brand" data-info="about">О премии</button
+          ><a href="#vote">Номинации</a><a href="#memories">Мемы</a
+          ><button data-info="rules">Вопрос-ответ</button>
+        </nav>
+        <a class="partner" aria-label="Youtubers, наверх" href="#"
+          ><img src="avatar.png" alt="" />Youtubers</a
+        >
+        <div class="actions">
+          <a
+            href="https://t.me/BJlorepbl_u_BJlorepbl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="channel"
+            aria-label="Канал Youtubers в Telegram"
+            ><svg aria-hidden="true" class="icon">
+              <use href="/icons.svg#send" /></svg
+            ><span>Telegram</span></a
+          ><button id="account">
+            <svg aria-hidden="true" class="icon">
+              <use href="/icons.svg#user-round" /></svg
+            ><span>Войти</span>
+          </button>
+        </div>
+        <button id="menu" aria-label="Открыть меню">
+          <svg aria-hidden="true" class="icon">
+            <use href="/icons.svg#menu" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero" aria-label="Youtubers Awards">
+        <div class="scene">
+          <div
+            class="portraits"
+            role="img"
+            aria-label="Андрей и Никита, ведущие премии"
+          ></div>
+          <div class="ice-halo" aria-hidden="true"></div>
+          <div class="light"></div>
+          <i class="flare"></i>
+        </div>
+        <div class="wrap intro">
+          <h1><span>Youtubers</span><em>Awards</em></h1>
+          <time class="year" datetime="2026-12-31">31.12.2026</time
+          ><a href="#vote" class="primary">Голосовать</a>
+        </div>
+        <button id="motion" aria-label="Остановить анимацию">
+          <svg aria-hidden="true" class="icon">
+            <use href="/icons.svg#pause" />
+          </svg>
+        </button>
+      </section>
+      <section id="about" aria-label="О премии">
+        <button aria-label="Назад" class="prev"></button>
+        <div class="story" aria-live="polite">
+          <img src="avatar.png" alt="Аватарка канала Youtubers" />
+          <h2>Канал Youtubers</h2>
+          <p>
+            Андрей и Никита основали Youtubers и ведут премию. 31 декабря
+            встречаемся на квартире, чтобы вспомнить год и вручить награды.
+          </p>
+        </div>
+        <button aria-label="Дальше" class="next"></button>
+      </section>
+      <div class="wrap" id="vote" aria-live="polite">Загружаем номинации…</div>
+      <section id="memories" aria-label="Могг за год"></section>
+      <section id="faq">
+        <h2>Вопрос-ответ</h2>
+        <details name="faq" open>
+          <summary>Как проголосовать?</summary>
+          <p>
+            Выбери фаворита, войди через Telegram или Google и подтверди голос.
+            У каждого аккаунта один голос в номинации. Пользуйся одним способом
+            входа.
+          </p>
+        </details>
+        <details name="faq">
+          <summary>Можно передумать?</summary>
+          <p>
+            Да. Пока идёт голосование, выбери другую карточку и подтверди
+            замену. Старый голос отменится.
+          </p>
+        </details>
+        <details name="faq">
+          <summary>Где мой голос?</summary>
+          <p>После входа нажми на значок профиля в правом верхнем углу.</p>
+        </details>
+        <details name="faq">
+          <summary>Кто определяет победителя?</summary>
+          <p>
+            Побеждает тот, за кого больше всего голосов. При ничьей первое место
+            делят поровну. Итоги откроем на новогодней тусовке.
+          </p>
+        </details>
+        <details name="faq">
+          <summary>Кто увидит мой выбор?</summary>
+          <p>
+            В профиле видны только твои голоса. Организатор получает общие числа
+            по каждому варианту. После объявления победителей всем будут видны
+            итоги без имён голосовавших.
+          </p>
+        </details>
+      </section>
+      <section id="recap" hidden aria-label="Итоги года"></section>
+    </main>
+    <footer>
+      <a class="partner" href="#"><img src="avatar.png" alt="" />Youtubers</a>
+      <h2>Новости премии</h2>
+      <a
+        href="https://t.me/BJlorepbl_u_BJlorepbl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="channel"
+        aria-label="Канал Youtubers в Telegram"
+        ><svg aria-hidden="true" class="icon">
+          <use href="/icons.svg#send" /></svg
+        ><span>Telegram</span></a
+      >
+      <div>
+        <button data-info="about">О премии</button><a href="#vote">Номинации</a
+        ><button data-info="rules">Вопрос-ответ</button>
+      </div>
+      <a hidden href="#recap">Итоги года</a>
+      <a href="#" aria-label="Наверх"
+        ><svg aria-hidden="true" class="icon">
+          <use href="/icons.svg#arrow-up" /></svg
+      ></a>
+    </footer>
+    <dialog aria-labelledby="title">
+      <button id="close" aria-label="Закрыть">
+        <svg aria-hidden="true" class="icon"><use href="/icons.svg#x" /></svg>
+      </button>
+      <h2 id="title"></h2>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

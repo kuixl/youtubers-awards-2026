@@ -1,0 +1,378 @@
+[
+  {
+    "id": "party",
+    "title": "Тусовка года",
+    "crest": "party-popper",
+    "items": [
+      {
+        "id": "kostya",
+        "name": "Пасха",
+        "note": "12 апреля · Андрей bodydouble",
+        "video": "/party-videos/kostya.mp4",
+        "photo": "/album/party-kostya.webp"
+      },
+      {
+        "id": "ilya",
+        "name": "Дача Илюхи",
+        "note": "На майские",
+        "video": "/party-videos/ilya.mp4",
+        "photo": "/album/party-ilya.webp"
+      },
+      {
+        "id": "rezida",
+        "name": "КлубКлуб Резеда",
+        "note": "Первое пришествие",
+        "video": "/party-videos/rezida.mp4",
+        "photo": "/album/party-rezida.webp"
+      },
+      {
+        "id": "demidrol",
+        "name": "КлубКлуб Демидрол",
+        "video": "/party-videos/demidrol.mp4",
+        "photo": "/album/party-demidrol.webp"
+      },
+      {
+        "id": "yasenevo",
+        "name": "Ясенево алкаши",
+        "note": "Предположительно · 4 апреля",
+        "video": "/party-videos/yasenevo.mp4",
+        "photo": "/album/party-yasenevo.webp"
+      },
+      {
+        "id": "dacha",
+        "name": "Дача Кости",
+        "note": "Июнь",
+        "video": "/party-videos/dacha.mp4",
+        "photo": "/album/party-dacha.webp"
+      },
+      {
+        "id": "nikita",
+        "name": "День рождения Никиты",
+        "video": "/party-videos/nikita.mp4",
+        "photo": "/album/party-nikita.webp"
+      },
+      {
+        "id": "kostya-bday",
+        "name": "День рождения Кости",
+        "video": "/party-videos/kostya-bday.mp4",
+        "photo": "/album/party-kostya-bday.webp"
+      }
+    ]
+  },
+  {
+    "id": "pair",
+    "title": "Пара года",
+    "crest": "heart",
+    "items": [
+      {
+        "id": "rezeda",
+        "name": "Резеда и Кирилл",
+        "studio": "duos",
+        "panel": 1
+      },
+      {
+        "id": "malena",
+        "name": "Малена и Кирилл",
+        "photo": "/album/pair-malena-kirill-new.webp",
+        "official": true
+      },
+      {
+        "id": "rushana",
+        "name": "Рушана и Никита",
+        "photo": "/album/rushanna.webp",
+        "head": 50
+      },
+      {
+        "id": "amin",
+        "name": "Амин и Серьёзная грязнулька",
+        "photo": "/album/pair-amin-serious.webp",
+        "official": true
+      },
+      {
+        "id": "lesha",
+        "name": "Лёша и Дарина",
+        "studio": "duos",
+        "panel": 0
+      },
+      {
+        "id": "andrey",
+        "name": "Андрей и Настя",
+        "photo": "/album/pair-andrey-nastya.webp",
+        "official": true
+      },
+      {
+        "id": "kostya",
+        "name": "Костя и Волчок",
+        "photo": "/album/pair-kostya-volchok.webp",
+        "official": true
+      },
+      {
+        "id": "yan",
+        "name": "Янчик и Эмма",
+        "studio": "pairs",
+        "panel": 1
+      }
+    ]
+  },
+  {
+    "id": "event",
+    "title": "Мероприятие года",
+    "crest": "clapperboard",
+    "items": [
+      {
+        "id": "doom",
+        "name": "Думрашаз",
+        "photo": "/album/event-doom.webp"
+      },
+      {
+        "id": "aqua",
+        "name": "Аквакей",
+        "photo": "/album/event-aqua.webp"
+      },
+      {
+        "id": "cupsize",
+        "name": "Капсайз",
+        "photo": "/album/event-cupsize.webp"
+      },
+      {
+        "id": "kai",
+        "name": "Кай Ангел",
+        "note": "«Алиса, включи Бади дабл»",
+        "photo": "/album/event-kai.webp"
+      },
+      {
+        "id": "club",
+        "name": "Клуб Клуб",
+        "photo": "/album/event-club.webp"
+      },
+      {
+        "id": "mine",
+        "name": "Штольня",
+        "photo": "/album/event-mine.webp"
+      }
+    ]
+  },
+  {
+    "id": "hair",
+    "title": "Причёска года",
+    "crest": "scissors",
+    "items": [
+      {
+        "id": "kirill",
+        "name": "Кирилл",
+        "studio": "gala",
+        "panel": 1
+      },
+      {
+        "id": "andrey",
+        "name": "Андрей",
+        "photo": "/album/andrey-official.webp",
+        "official": true
+      },
+      {
+        "id": "nikita",
+        "name": "Никита",
+        "photo": "/album/nikita-official.webp",
+        "official": true
+      },
+      {
+        "id": "yan",
+        "name": "Янчик",
+        "studio": "gala",
+        "panel": 2
+      },
+      {
+        "id": "lesha",
+        "name": "Лёша",
+        "studio": "gala",
+        "panel": 0
+      },
+      {
+        "id": "kostya",
+        "name": "Костя",
+        "photo": "/album/kostya-official.webp",
+        "official": true
+      }
+    ]
+  },
+  {
+    "id": "style",
+    "title": "Стиль года",
+    "crest": "shirt",
+    "items": [
+      {
+        "id": "yan",
+        "name": "Янчик",
+        "studio": "gala",
+        "panel": 2
+      },
+      {
+        "id": "kirill",
+        "name": "Кирилл",
+        "studio": "gala",
+        "panel": 1
+      },
+      {
+        "id": "lesha",
+        "name": "Лёша",
+        "studio": "gala",
+        "panel": 0
+      },
+      {
+        "id": "nikita",
+        "name": "Никита",
+        "photo": "/album/nikita-official.webp",
+        "official": true
+      },
+      {
+        "id": "andrey",
+        "name": "Андрей",
+        "photo": "/album/andrey-official.webp",
+        "official": true
+      },
+      {
+        "id": "kostya",
+        "name": "Костя",
+        "photo": "/album/kostya-official.webp",
+        "official": true
+      }
+    ]
+  },
+  {
+    "id": "meme",
+    "title": "Мем года",
+    "crest": "laugh",
+    "items": [
+      {
+        "id": "bibinto",
+        "name": "Бибинто бляди",
+        "note": "«А чё, Бибинто норм для дейтинга?»"
+      },
+      {
+        "id": "club",
+        "name": "Клюб клюб",
+        "note": "«А потом в Клуб Клуб»"
+      },
+      {
+        "id": "double",
+        "name": "Бади дабл",
+        "note": "«Алиса, включи Бади дабл»",
+        "photo": "/album/andrey-official.webp",
+        "official": true
+      },
+      {
+        "id": "kirill",
+        "name": "Причёска Кирилла",
+        "note": "«Какую причёску ты там видел?»"
+      },
+      {
+        "id": "moyashka",
+        "name": "Мояшка",
+        "note": "«Воскрес после божественных слов Мояшкина»"
+      },
+      {
+        "id": "yasmi",
+        "name": "Йасми",
+        "note": "«Как же ахуенно Йасми затесался»"
+      },
+      {
+        "id": "kevin",
+        "name": "Kevinmafia",
+        "note": "«#kevinmafia»",
+        "photo": "/album/kostya-official.webp",
+        "official": true
+      },
+      {
+        "id": "dior",
+        "name": "Диор",
+        "note": "«Диор Армани забрал»"
+      }
+    ]
+  },
+  {
+    "id": "person",
+    "title": "Человек-мем года",
+    "crest": "drama",
+    "items": [
+      {
+        "id": "rezeda",
+        "name": "Резеда",
+        "photo": "/album/rezeda-official.webp",
+        "official": true
+      },
+      {
+        "id": "lina",
+        "name": "Лина",
+        "photo": "/album/lina-official.webp",
+        "official": true
+      },
+      {
+        "id": "kostya",
+        "name": "Костя (Kevin)",
+        "photo": "/album/kostya-official.webp",
+        "official": true
+      },
+      {
+        "id": "yan",
+        "name": "Янчик",
+        "studio": "gala",
+        "panel": 2
+      }
+    ]
+  },
+  {
+    "id": "track",
+    "title": "Трек года",
+    "crest": "disc-3",
+    "items": [
+      {
+        "id": "double",
+        "name": "Бади дабл",
+        "note": "Kai Angel",
+        "photo": "/album/cover-double.webp"
+      },
+      {
+        "id": "market",
+        "name": "market deathmatch",
+        "note": "Королевский XVII",
+        "photo": "/album/cover-market.webp"
+      },
+      {
+        "id": "yasmi",
+        "name": "У меня тоже есть",
+        "note": "YASMI",
+        "photo": "/album/cover-yasmi.webp"
+      },
+      {
+        "id": "dynasty",
+        "name": "Династия",
+        "note": "madk1d, villian",
+        "photo": "/album/cover-dynasty.webp"
+      },
+      {
+        "id": "pixi",
+        "name": "I Love Пикси",
+        "note": "Диор Армани",
+        "photo": "/album/cover-pixi.webp"
+      },
+      {
+        "id": "after",
+        "name": "After All",
+        "note": "Тёмный Принц",
+        "photo": "/album/cover-after.webp"
+      },
+      {
+        "id": "north",
+        "name": "Север",
+        "note": "Cupsize",
+        "photo": "/album/cover-north.webp"
+      },
+      {
+        "id": "nonstop",
+        "name": "Нон-стоп",
+        "note": "Пошлая Молли · Эмма",
+        "photo": "/album/cover-nonstop.webp"
+      }
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+/* Ceremony layer: crystal, spotlight, a single accent per important event. */
+#vote .card { position: relative; isolation: isolate; }
+#vote .card.vote-confirmed::after {
+  content: ""; position: absolute; pointer-events: none; z-index: 3;
+  inset: 0; opacity: 0; border-radius: inherit;
+  background: linear-gradient(112deg, transparent 31%, #c6f4ff61 49%, #efffff9a 50%, transparent 62%);
+  mix-blend-mode: screen;
+  animation: vote-prism 420ms var(--ease) both;
+}
+@keyframes vote-prism {
+  0% { opacity: 0; transform: translateX(-22%); }
+  46% { opacity: .65; }
+  100% { opacity: 0; transform: translateX(22%); }
+}
+#vote .card[aria-pressed="true"] .circle { border-color: var(--ice); }
+#vote .category[data-slot="0"] .statue { filter: drop-shadow(0 12px 24px #65bcff33); }
+#vote .category-list:before {
+  content: ""; position:absolute; inset: 8% 20% 28%; z-index:-1; pointer-events:none;
+  background: radial-gradient(ellipse, #7bcdff25, #3069d21a 40%, transparent 72%);
+}
+.show { background: radial-gradient(ellipse at 50% 36%,#101c33 0%,transparent 58%),linear-gradient(180deg,#03061099,#050711 90%),url(/prism.webp) center top/cover; }
+.show main { align-self: center; padding: clamp(12px,3vh,36px) 4vw clamp(24px,5vh,64px); }
+#stage { max-width: 1250px; margin: 0 auto; }
+#stage .show-brand { font-size: clamp(15px,1.7vw,24px); letter-spacing: .17em; color:var(--silver); margin: 0; text-transform:uppercase; }
+#stage .show-index { color:var(--ice); font-variant-numeric:tabular-nums; font-size:16px; letter-spacing:.18em; margin:10px 0; }
+#stage .show-trophy { width:min(38vw,38svh,390px); aspect-ratio:1; margin: 0 auto 16px; background:url(/awards-glass.webp) var(--x) var(--y)/400% 200% no-repeat; mask-image:radial-gradient(ellipse 51% 59%,#000 70%,transparent 100%); }
+#stage .show-title { font-size:clamp(30px,4.6vw,72px); text-wrap:balance; }
+#stage.revealed .show-trophy { display:none; }
+#stage.revealed .show-title { font-size:clamp(24px,2.7vw,40px); color:var(--silver); }
+#stage .winner-label { color:var(--ice); font-size:clamp(15px,1.6vw,24px); letter-spacing:.12em; margin:16px 0; }
+.winner-board { display:flex; justify-content:center; align-items:flex-start; flex-wrap:wrap; gap:24px; }
+.winner-card { flex:0 1 min(45%,380px); min-width:0; text-align:center; }
+.winner-card:only-child { flex-basis:min(100%,720px); }
+.show-photo { width:min(100%,27svh,300px); aspect-ratio:1; margin:0 auto 12px; display:flex; overflow:hidden; background:#050913; mask-image:radial-gradient(ellipse 68% 68%,#000 69%,transparent 100%); }
+.show-photo img { width:100%; height:100%; min-width:0; flex:1 1 0; object-fit:cover; }
+#stage .winner-name { color:#e7f6ff; font-size:clamp(29px,4.2vw,64px); line-height:1.05; margin:6px 0; overflow-wrap:anywhere; text-shadow:0 0 25px #65b3ff44; }
+#stage .winner-votes { color:var(--warm); font-size:clamp(15px,1.6vw,24px); margin:6px 0; letter-spacing:.07em; }
+.reveal-wave { position:absolute; z-index:-1; pointer-events:none; inset:0; background:conic-gradient(from 24deg at center,transparent 10%,#d9f4ff42 17%,transparent 22%,#70cfff40 45%,transparent 49%,#95b9ff48 73%,transparent 79%); mask-image:radial-gradient(ellipse,#000 12%,transparent 64%); }
+@media(max-width:700px){
+  #stage .show-trophy { width:min(65vw,32svh); }
+  .stagebar { padding:12px 4%; gap:8px; }
+  .stagebar a,.stagebar button { padding:8px 14px; font-size:13px; }
+  .winner-board { gap:12px; }
+  .winner-card { flex-basis:calc(50% - 6px); }
+  .winner-card:only-child { flex-basis:100%; }
+  .show-photo { width:min(100%,27svh); }
+  .stagebuttons { margin:20px auto 0; }
+}
+html.still #vote .card.vote-confirmed::after { animation:none; }
+@media(prefers-reduced-motion:reduce) { #vote .card.vote-confirmed::after { animation:none; } .reveal-wave { display:none; } }
+
+.show .stagebuttons { margin: clamp(14px, 2.5vh, 28px) auto 0; }
+.show .stagebuttons .primary { min-height: 56px; }
+@media(max-height:700px) and (min-width:701px) { .show .stagebar {padding-block:12px;} #stage .show-photo {width:min(100%,24svh,240px);} #stage .winner-name {font-size:clamp(29px,3.8vw,50px);} #stage .show-trophy {width:min(35vw,31svh,300px);} }
+
+#stage { overflow:clip; }
+#vote .card { overflow:hidden; }
+
+/* One original optical title treatment; static when reduced motion is set. */
+.hero .scene .ice-halo {
+  position:absolute; inset:3% 14% 16%; z-index:1; pointer-events:none;
+  background:conic-gradient(from 8deg,transparent 0 16%,#75c1ff32 18%,transparent 22% 45%,#b5e8ff26 49%,transparent 55% 80%,#5bafff32 83%,transparent 89%);
+  mask-image:radial-gradient(ellipse,transparent 34%,#000 45%,transparent 68%);
+  mix-blend-mode:screen;
+}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.still) .hero .ice-halo { animation: halo-reveal 1.45s var(--ease) both; }
+  @keyframes halo-reveal {0%{opacity:0;transform:scale(.93) rotate(-12deg)} 55%{opacity:.85} 100%{opacity:.38;transform:scale(1) rotate(0deg)}}
+}
+html.still .hero .ice-halo {opacity:.38;animation:none;}
+@media(prefers-reduced-motion:reduce){.hero .ice-halo {opacity:.38;}}
+
+/* The trophy sprite has a black matte. Screen it into the scene, not an isolated transparent layer. */
+#stage { isolation:auto; }
+#stage .show-trophy { mix-blend-mode:screen; }
+#stage .reveal-wave { z-index:0; }
+#stage .show-brand,#stage .show-index,#stage .show-title,#stage .winner-label,#stage .winner-board { position:relative; z-index:1; }

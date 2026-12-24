@@ -1,0 +1,153 @@
+.scene > .light,
+.scene > .flare {
+  display: none;
+}
+.scene > .light::before,
+.scene > .light::after {
+  animation: none;
+}
+
+/* Keep the original outer fade. Feather the opaque sky in image coordinates. */
+.scene .portraits {
+  background: none;
+  overflow: hidden;
+}
+.scene .portraits::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 83%;
+  aspect-ratio: 1672 / 941;
+  background: url(hosts.webp) center / cover no-repeat;
+  mask-image:
+    radial-gradient(ellipse 16% 38% at 36% 41%, black 70%, transparent),
+    radial-gradient(ellipse 16% 42% at 63% 39%, black 70%, transparent),
+    linear-gradient(transparent 45%, black 65%);
+}
+.backlights {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.backlights > div {
+  position: absolute;
+  top: 51%;
+  left: calc(50% + min(29cqh, 36%));
+  width: 0;
+}
+.backlights .spot-left {
+  left: calc(50% - min(29cqh, 36%));
+  scale: -1 1;
+}
+.backlights > div::before,
+.backlights > div::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -13cqh;
+  width: 108cqh;
+  height: 93cqh;
+  transform-origin: 13cqh 100%;
+  background: conic-gradient(
+    from 0deg at 13cqh 100%,
+    transparent 6deg,
+    #438dff20 17deg,
+    #b3eeff83 23deg,
+    #65cfff28 27deg,
+    transparent 31deg,
+    #7edbff55 38deg,
+    #ecffffbc 40deg,
+    #8bddff68 43deg,
+    #67bfff1a 51deg,
+    transparent 60deg
+  );
+  --sweep: stage-pan var(--pan-time, 7.6s) ease-in-out var(--pan-delay, -3s)
+    infinite alternate;
+  animation: var(--sweep);
+}
+.backlights > div::after {
+  inset: -28cqh auto auto -20cqh;
+  width: 53cqh;
+  height: 40cqh;
+  background:
+    radial-gradient(ellipse 5% 0.4% at 68% 42%, white, transparent),
+    radial-gradient(ellipse 0.36% 5% at 68% 42%, white, transparent),
+    radial-gradient(circle at 68% 42%, #fff 1px, #88dfff66 2px, transparent 4%),
+    radial-gradient(circle at 80% 28%, #c4edff 1px, transparent 2px),
+    radial-gradient(circle at 62% 16%, #c4edff 1px, transparent 1.6px),
+    radial-gradient(ellipse, #96f2ffff, #329fffa6 28%, transparent 69%);
+  --sweep: stage-glow 4s ease-in-out var(--glow-delay, -2s) infinite alternate;
+  animation: var(--sweep);
+}
+.backlights .spot-left::before {
+  --pan-delay: -10s;
+  --pan-time: 8.4s;
+}
+.backlights .spot-left::after {
+  --glow-delay: -5s;
+}
+@keyframes stage-pan {
+  from {
+    transform: rotate(-14deg);
+    opacity: 0.76;
+  }
+  to {
+    transform: rotate(18deg);
+    opacity: 1;
+  }
+}
+@keyframes stage-glow {
+  from {
+    opacity: 0.54;
+  }
+  to {
+    opacity: 0.96;
+  }
+}
+.backlights[data-paused] > div::before,
+.backlights[data-paused] > div::after {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The global .still reset would otherwise snap both lamps to zero. */
+  .still .backlights > div::before,
+  .still .backlights > div::after {
+    animation: var(--sweep) paused !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backlights > div::before,
+  .backlights > div::after {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .scene .portraits::before {
+    height: 72%;
+  }
+  .backlights > div {
+    top: 42%;
+  }
+}
+@media (max-width: 700px) {
+  .scene .portraits::before {
+    height: 100%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 100%;
+  }
+  .backlights > div {
+    top: 32%;
+    left: 75%;
+  }
+  .backlights .spot-left {
+    left: 25%;
+  }
+  .backlights > div::before {
+    rotate: -24deg;
+  }
+}

@@ -1,0 +1,46 @@
+local-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: min(100%, 360px);
+  margin-top: 4px;
+  color-scheme: dark;
+}
+local-track small {
+  color: var(--silver);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+local-track audio {
+  width: 100%;
+  margin-top: 8px;
+}
+local-track .scrub {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: min(98%, 268px);
+  margin-top: 5px;
+  color: var(--ice);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+local-track .scrub input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: #a6dcff;
+  cursor: pointer;
+}
+local-track .scrub time {
+  white-space: nowrap;
+}
+local-track button .icon {
+  width: 19px;
+  height: 19px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.video-status{color:var(--silver);text-align:center;margin:12px 0;font-size:16px}

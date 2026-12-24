@@ -1,0 +1,146 @@
+/* Original cinematic layer: existing identity, motion only. */
+.scene .official-hosts{position:absolute;inset:4% 0 12%;display:flex;justify-content:center;align-items:flex-start;gap:0;z-index:1;pointer-events:none;overflow:hidden;mask-image:linear-gradient(#000 0 60%,transparent 97%)}
+.official-hosts img{width:min(42vw,67vh);height:auto;aspect-ratio:1;object-fit:contain;flex:none;mask-image:radial-gradient(ellipse 59% 65% at 50% 48%,#000 64%,transparent 100%);margin-inline:-2.8vw;transform:translate3d(calc(var(--stage-x,0px) * .45),0,0)}
+.scene.has-official-hosts .portraits{display:none}
+#about .story .host-duo{display:flex;justify-content:center;width:100%;max-width:710px;margin:auto;gap:4px;overflow:hidden}
+#about .story .host-duo img{width:50%;height:auto;aspect-ratio:1;object-fit:contain;mask-image:radial-gradient(ellipse 62% 65%,black 63%,transparent);margin:0}
+.scene .crystal-field{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:.86}
+.scene .crystal-field[hidden]{display:none}
+.scene .ice-halo{transform:translate3d(calc(var(--stage-x,0px)*.25),calc(var(--stage-y,0px)*.25),0)}
+.hero .intro{perspective:900px}
+.hero .intro .primary{position:relative;isolation:isolate;overflow:hidden}
+.motion-shine{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:1}
+.motion-shine::after{content:"";position:absolute;inset:-20%;background:linear-gradient(112deg,transparent 42%,#e9fcff7a 50%,transparent 58%);transform:translateX(-110%);opacity:0;mix-blend-mode:screen}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+html:not(.still) .primary:hover .motion-shine::after,html:not(.still) .pick:hover .motion-shine::after{animation:shimmer-pass .6s var(--ease)}
+html:not(.still) .card .art{transform:perspective(820px) rotateY(var(--portrait-y,0deg)) rotateX(var(--portrait-x,0deg)) scale(var(--portrait-scale,1));transition:transform .32s var(--ease)}
+html:not(.still) .card:hover .art{--portrait-scale:1.035}
+html:not(.still) .card:hover b{color:#e7f7ff}
+html:not(.still) .primary.motion-magnet{translate:var(--mag-x,0px) var(--mag-y,0px);transition:translate .18s var(--ease),transform .18s var(--ease)}
+}
+@keyframes shimmer-pass{0%{transform:translateX(-80%);opacity:0}35%{opacity:.85}100%{transform:translateX(80%);opacity:0}}
+.motion-cursor{position:fixed;left:0;top:0;width:32px;height:32px;display:none;border-radius:50%;border:1px solid #b2eaff75;box-shadow:0 0 18px #369cff55;z-index:20;pointer-events:none;transform:translate3d(-100px,-100px,0);opacity:0;transition:opacity .15s,scale .2s var(--ease);scale:1}
+.motion-cursor.on{opacity:1;display:block}
+.motion-cursor.hot{scale:1.45;border-color:#e7f8ff}
+.motion-ripple{position:fixed;z-index:18;width:12px;height:12px;border:1px solid #bcefff;border-radius:50%;pointer-events:none;mix-blend-mode:screen}
+.ice-cut{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden}
+.ice-cut::before,.ice-cut::after{content:"";position:absolute;inset:-30%;background:linear-gradient(110deg,transparent 40%,#70c8ff19 44%,#b7f6ff8a 49%,#efffffaf 50%,#17458d41 51%,transparent 56%);clip-path:polygon(0 25%,100% 0,100% 76%,0 100%);mix-blend-mode:screen}
+.ice-cut::before{animation:cut-sweep .48s var(--ease) both}
+.ice-cut::after{animation:cut-sweep .56s var(--ease) .04s both;opacity:.6;rotate:180deg}
+@keyframes cut-sweep{0%{transform:translateX(-70%) rotate(-6deg);opacity:0}25%{opacity:.9}100%{transform:translateX(76%) rotate(-6deg);opacity:0}}
+.ballot-progress{display:flex;justify-content:center;gap:5px;align-items:center;margin:0 auto 14px;max-width:270px}
+.ballot-progress i{height:3px;width:22px;background:#274659;display:block;border-radius:2px;transition:background .24s,transform .24s var(--ease)}
+.ballot-progress i.done{background:#a4ecff;box-shadow:0 0 8px #8edcff7a}
+.ballot-progress i.current{transform:scaleY(2);background:#ddefff}
+.ballot-progress span{font-size:12px;margin-left:8px;color:var(--silver);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vote-sparks{position:fixed;pointer-events:none;inset:0;z-index:25;overflow:hidden}
+.vote-sparks i{position:absolute;width:5px;height:13px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#b3ecff;box-shadow:0 0 10px #62b8ff;pointer-events:none}
+.motion-scene{position:relative}
+.motion-scene .scene-streak{position:absolute;inset:-8% 0;pointer-events:none;background:linear-gradient(104deg,transparent 38%,#8bd8ff14 46%,#d3f8ff26 50%,transparent 60%);opacity:0;mix-blend-mode:screen;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);z-index:0;transform:translateX(-38%)}
+.motion-scene.motion-passed .scene-streak{animation:scene-light .85s var(--ease) both}
+@keyframes scene-light{0%{opacity:0;transform:translateX(-45%)}35%{opacity:.75}100%{opacity:0;transform:translateX(45%)}}
+.show #stage .show-photo{background:transparent}
+.show #stage .show-photo img{mask-image:radial-gradient(ellipse 68% 68%,#000 70%,transparent)}
+.show .show-trophy{transform-style:preserve-3d}
+.show #stage .show-title{transform-origin:50% 100%;perspective:700px}
+@media(max-width:700px){.scene .official-hosts{inset:8% 0 27%;align-items:center;mask-image:linear-gradient(transparent,#000 12% 60%,transparent 99%)}.official-hosts img{width:64vw;margin-inline:-8vw}.scene .crystal-field{opacity:.4}.ballot-progress{margin-bottom:10px;max-width:245px}.ballot-progress i{width:17px}}
+@media(prefers-reduced-motion:reduce){.scene .crystal-field,.motion-cursor,.motion-ripple,.ice-cut,.vote-sparks,.scene-streak{display:none!important}.official-hosts img{transform:none}.ballot-progress i{transition:none}}
+html.still .scene .crystal-field,html.still .motion-cursor,html.still .motion-ripple,html.still .ice-cut,html.still .vote-sparks,html.still .scene-streak{display:none!important}
+html.still .official-hosts img{transform:none}
+
+/* Preserve the illuminated portrait edges without hard rectangular mattes. */
+.scene .official-hosts{inset:2% 0 12%;mask-image:linear-gradient(transparent,#000 5% 60%,transparent 98%)}
+.official-hosts img{width:min(36vw,61vh);margin-inline:-3vw;mask-image:radial-gradient(ellipse 49% 57% at 50% 49%,#000 59%,transparent 100%);mask-composite:intersect}
+.motion-scene .scene-streak{inset:0;overflow:hidden;opacity:1;background:none;transform:none;mask-image:none}
+.motion-scene .scene-streak::before{content:"";position:absolute;inset:0;background:linear-gradient(104deg,transparent 38%,#8bd8ff14 46%,#d3f8ff26 50%,transparent 60%);opacity:0;mix-blend-mode:screen;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.motion-scene.motion-passed .scene-streak{animation:none}
+.motion-scene.motion-passed .scene-streak::before{animation:scene-light .85s var(--ease) both}
+@media(max-width:700px){.scene .official-hosts{inset:7% 0 25%}.official-hosts img{width:56vw;margin-inline:-6vw}}
+
+.official-hosts img{mask-image:radial-gradient(ellipse 49% 57% at 50% 49%,#000 59%,transparent 100%),linear-gradient(transparent 0%,#000 9%,#000 78%,transparent 100%);mask-composite:intersect}
+@media(max-width:700px){
+ .scene .official-hosts{inset:6% 0 27%;align-items:center;padding-bottom:15%;mask-image:linear-gradient(transparent 2%,#000 16% 64%,transparent 98%)}
+ .official-hosts img{width:59vw;mask-image:radial-gradient(ellipse 49% 57% at 50% 49%,#000 57%,transparent 100%),linear-gradient(transparent 0%,#000 10%,#000 76%,transparent 100%);mask-composite:intersect}
+}
+.dialog .result progress,.result progress{transform-origin:left center}
+
+/* Corrected hosts: original approved photo; no custom cursor. */
+.scene .crystal-field{mix-blend-mode:normal;opacity:.92}
+.motion-cursor{display:none!important}
+#vote section:not(:has(.category-list)){padding-block:clamp(36px,6vw,76px)}
+#vote .grid{gap:clamp(30px,4vw,64px) clamp(20px,3vw,44px);margin:clamp(34px,5vw,58px) auto clamp(40px,6vw,80px)}
+#vote .ballot-back,#vote .ballot-next{min-height:66px;min-width:min(100%,300px);padding:14px 38px;font-size:clamp(19px,2.1vw,24px);line-height:1.25;gap:13px;text-align:center}
+#vote .ballot-back{margin-bottom:30px}
+#vote .ballot-next{margin:12px auto 34px}
+#vote .ballot-back .icon,#vote .ballot-next .icon{width:24px;height:24px;flex:none}
+#vote .card b{font-size:clamp(25px,2.4vw,36px);line-height:1.2}
+#vote .card .pick{min-height:60px;font-size:clamp(19px,1.8vw,23px);margin-top:12px}
+#vote .status{font-size:clamp(19px,1.7vw,23px);margin-bottom:32px}
+.ballot-progress{margin:12px auto 17px}
+.ballot-progress span{font-size:15px}
+#vote .category .primary{font-size:20px;min-height:60px}
+.hero .scene .portraits{transform:translate3d(calc(var(--stage-x,0px)*.30),0,0)}
+#vote .category-list{perspective:1100px}
+#vote .category[data-slot="1"]{transform:translateX(calc(-50% + var(--shift))) scale(var(--zoom)) rotateY(-14deg)}
+#vote .category[data-slot="-1"]{transform:translateX(calc(-50% + var(--shift))) scale(var(--zoom)) rotateY(14deg)}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) #vote .category[data-slot="0"] .statue{animation:trophy-float 5.5s ease-in-out infinite}
+ html:not(.still) .hero .scene .ice-halo{animation:halo-reveal 1.45s var(--ease) both}
+ html:not(.still) #vote .category-list.motion-passed .category[data-slot="0"] .statue{animation:trophy-float 5.5s ease-in-out infinite}
+}
+@keyframes trophy-float{0%,100%{transform:translateY(0) rotateY(-3deg)}50%{transform:translateY(-7px) rotateY(3deg)}}
+.ice-cut::before,.ice-cut::after{background:linear-gradient(110deg,transparent 37%,#396ac940 43%,#8fdbff9e 48%,#fffde9d0 50%,#13498d67 52%,transparent 60%);animation-duration:.67s}
+@media(max-width:700px){
+ #vote section:not(:has(.category-list)){padding-block:30px 48px}
+ #vote .grid{gap:42px;margin:30px auto 42px}
+ #vote .ballot-back,#vote .ballot-next{min-height:62px;min-width:min(100%,310px);padding:12px 26px;font-size:18px}
+ #vote .card .pick{min-height:56px;font-size:19px}
+ #vote .ballot-back{margin-bottom:26px}
+ #vote .ballot-next{margin-bottom:20px}
+ #vote .status{font-size:19px;margin-bottom:24px}
+ #vote .card b{font-size:26px}
+ .scene .crystal-field{opacity:.84}
+}
+@media(prefers-reduced-motion:reduce){.hero .scene .portraits{transform:none}#vote .category[data-slot="0"] .statue{animation:none}}
+html.still .hero .scene .portraits{transform:none}
+
+/* Spatial scene accents on recap and result transitions. */
+@media(prefers-reduced-motion:no-preference){
+ html:not(.still) #vote .category[data-slot="0"] .statue{animation-play-state:var(--trophy-play,running)}
+ html:not(.still) .year-stage .year-media{perspective:900px}
+ html:not(.still) .show .winner-card{perspective:900px}
+}
+#vote .category-list:not(:hover) .category[data-slot="0"] .statue{animation-iteration-count:3}
+
+/* Shared portrait framing: a full square, with a soft bottom fade instead of a chopped rectangle. */
+#vote :is(#vote-pair,#vote-person,#vote-style,#vote-hair) .card .art:is(.studio,.official,[data-head],.duet),
+#vote :is(#vote-pair,#vote-person,#vote-style,#vote-hair) .card .art:has(>img),
+#vote #vote-meme .card .art:is(.studio,.official,[data-head]){
+  aspect-ratio:1;clip-path:none;
+  mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.82) 87%,transparent 100%);
+}
+#vote #vote-pair .card[data-choice="malena"] .art img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 44%;
+}
+#vote :is(#vote-pair,#vote-person,#vote-style,#vote-hair) .card .art:is(.studio,.official) {
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,rgba(0,0,0,.82) 87%,transparent 100%);
+}
+.result .art:is(.studio,.official,[data-head]),.show-photo{
+  mask-image:linear-gradient(to bottom,#000 0%,#000 80%,transparent 100%);clip-path:none;
+}
+
+/* Feather the outer rim as well, without shrinking the visible portrait. */
+#vote :is(#vote-pair,#vote-person,#vote-style,#vote-hair) .card .art:is(.studio,.official,[data-head],.duet),
+#vote :is(#vote-pair,#vote-person,#vote-style,#vote-hair) .card .art:has(>img),
+#vote #vote-meme .card .art:is(.studio,.official,[data-head],:has(>img)) {
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 77%,rgba(0,0,0,.76) 87%,transparent 100%),linear-gradient(to right,transparent 0%,#000 6%,#000 94%,transparent 100%);
+  mask-composite:intersect;
+}
+
+/* The counter is outside the absolute-positioned carousel. Reserve space for
+   two-line labels and the complete button, rather than overlaying the counter. */
+#vote .category-list{height:calc(var(--size) + 190px)}
+#vote .category .primary{flex-shrink:0}
+#vote .trophy-count{margin:24px auto 14px;min-height:24px;flex-shrink:0}
+@media(max-width:800px){#vote .category-list{height:calc(var(--size) + 190px)}#vote .trophy-count{margin-top:20px}}
+@media(max-height:690px) and (min-width:801px){#vote .category-list{height:calc(var(--size) + 190px)}}
