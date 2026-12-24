@@ -1,0 +1,75 @@
+import { createServer } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, mkdirSync } from "node:fs";
+import worker from "./worker.js";
+
+const site = new URL(process.env.SITE_ORIGIN || "http://127.0.0.1:8788");
+const local = site.hostname === "127.0.0.1" && site.protocol === "http:";
+if (site.origin !== site.href.slice(0, -1) || (!local && site.protocol !== "https:")) {
+  throw Error("SITE_ORIGIN must be an HTTPS origin without a path");
+}
+if (!local && (!process.env.TELEGRAM_ID || !process.env.TELEGRAM_SECRET)) {
+  throw Error("Telegram Web Login credentials are missing");
+}
+process.umask(0o077);
+mkdirSync("data", { recursive: true });
+const sql = new DatabaseSync("data/awards.sqlite");
+sql.exec("PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;");
+sql.exec(readFileSync("schema.sql", "utf8"));
+function prepare(query, params = []) {
+  const statement = sql.prepare(query);
+  return {
+    bind: (...values) => prepare(query, values),
+    first: (key) => {
+      const row = statement.get(...params);
+      return key ? row?.[key] : row;
+    },
+    all: () => ({ results: statement.all(...params) }),
+    run: () => ({ meta: statement.run(...params) }),
+  };
+}
+const DB = {
+  prepare,
+  batch(statements) {
+    sql.exec("BEGIN IMMEDIATE");
+    try {
+      const result = statements.map(s => s.run());
+      sql.exec("COMMIT");
+      return result;
+    } catch (error) {
+      sql.exec("ROLLBACK");
+      throw error;
+    }
+  },
+};
+const env = { ...process.env, DB, SITE_ORIGIN: site.origin };
+const port = Number(process.env.PORT || 8788);
+createServer(async (req, res) => {
+  try {
+    if (!req.url.startsWith("/api/") || req.headers.host !== site.host) {
+      return res.writeHead(404).end();
+    }
+    const headers = new Headers(req.headers);
+    headers.delete("cf-connecting-ip");
+    const ip = req.headers["x-real-ip"];
+    if (!local && typeof ip === "string") headers.set("cf-connecting-ip", ip);
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > 2048) return res.writeHead(413).end();
+      chunks.push(chunk);
+    }
+    const response = await worker.fetch(new Request(site.origin + req.url, {
+      method: req.method, headers, body: size ? Buffer.concat(chunks) : undefined,
+    }), env);
+    for (const [name, value] of response.headers) {
+      if (name !== "set-cookie") res.setHeader(name, value);
+    }
+    const cookies = response.headers.getSetCookie();
+    if (cookies.length) res.setHeader("Set-Cookie", cookies);
+    res.writeHead(response.status).end(Buffer.from(await response.arrayBuffer()));
+  } catch {
+    res.writeHead(400).end();
+  }
+}).listen(port, "127.0.0.1", () => console.log("API listening on loopback port", port));

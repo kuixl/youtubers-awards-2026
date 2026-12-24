@@ -31,6 +31,9 @@ async function handle(req, env) {
   const local =
     ["127.0.0.1", "localhost"].includes(url.hostname) &&
     url.protocol === "http:";
+  if (!local && (url.protocol !== "https:" || (env.SITE_ORIGIN && origin !== env.SITE_ORIGIN))) {
+    return new Response(null, { status: 403 });
+  }
   const cookies = Object.fromEntries(
     (req.headers.get("cookie") || "").split("; ").map((c) => c.split("=")),
   );
@@ -38,10 +41,11 @@ async function handle(req, env) {
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
   });
+  const cookieName = (key) => local ? key : "__Host-" + key;
   function cookie(key, value, age) {
     headers.append(
       "Set-Cookie",
-      key +
+      cookieName(key) +
         "=" +
         value +
         "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" +
@@ -57,17 +61,34 @@ async function handle(req, env) {
     return new Response(null, { status: 303, headers });
   }
   const db = (sql, ...params) => env.DB.prepare(sql).bind(...params);
+  // Each bucket is updated atomically, including across Worker instances.
+  async function limited(action, subject, limit) {
+    const minute = Math.floor(Date.now() / 60000);
+    const bucket = await hash(action + ":" + subject);
+    const row = await db(
+      "INSERT INTO limits(bucket,minute,n) VALUES(?,?,1) " +
+      "ON CONFLICT(bucket,minute) DO UPDATE SET n=n+1 WHERE n<? RETURNING n",
+      bucket, minute, limit,
+    ).first();
+    if (row) return false;
+    headers.set("Retry-After", "60");
+    return true;
+  }
+  const ip = req.headers.get("CF-Connecting-IP");
+  const adminId = String(env.ADMIN_TELEGRAM_ID || "");
+  const adminVoter = /^\d+$/.test(adminId) ? await hash("telegram-admin:" + adminId) : null;
   async function login(voter, admin = false) {
     const id = random();
     await env.DB.batch([
       env.DB.prepare("DELETE FROM sessions WHERE expires <= unixepoch()"),
+      env.DB.prepare("DELETE FROM limits WHERE minute < unixepoch()/60 - 2"),
       db(
         "INSERT INTO sessions VALUES (?,?,unixepoch()+604800)",
         await hash(id),
         await hash(voter),
       ),
       ...(admin
-        ? [db("INSERT INTO organizers(session_id) VALUES(?)", await hash(id))]
+        ? [db("INSERT INTO organizer_owners(session_id,owner) VALUES(?,?)", await hash(id), adminVoter)]
         : []),
     ]);
     cookie("session", id, 604800);
@@ -81,11 +102,12 @@ async function handle(req, env) {
   )
     return fail(403);
   if (!post && req.method !== "GET") return fail(405);
-  const ready = Object.keys(providers).filter(
+  const ready = (!local && !env.SITE_ORIGIN ? [] : Object.keys(providers)).filter(
     (k) => env[k.toUpperCase() + "_ID"] && env[k.toUpperCase() + "_SECRET"],
   );
   const [, , action, key] = path.split("/");
-  if (!post && ready.includes(key)) {
+  if (!post && ready.includes(key) && path === "/api/" + action + "/" + key) {
+    if (ip && await limited("login", ip, 40)) return fail(429);
     const p = providers[key],
       client_id = env[key.toUpperCase() + "_ID"],
       secret = env[key.toUpperCase() + "_SECRET"];
@@ -102,7 +124,7 @@ async function handle(req, env) {
             client_id,
             redirect_uri,
             response_type: "code",
-            scope: "openid profile",
+            scope: key === "google" ? "openid email" : "openid profile",
             state,
             nonce,
             code_challenge: await hash(verifier),
@@ -112,7 +134,7 @@ async function handle(req, env) {
     }
     if (action === "callback") {
       const [provider, state, code_verifier, nonce] = (
-        cookies.flow || ""
+        cookies[cookieName("flow")] || ""
       ).split(".");
       cookie("flow", "", 0);
       try {
@@ -134,9 +156,9 @@ async function handle(req, env) {
         if (key === "telegram")
           h.Authorization = "Basic " + btoa(client_id + ":" + secret);
         else body.set("client_secret", secret);
-        const tokens = await (
-          await fetch(p.token, { method: "POST", headers: h, body })
-        ).json();
+        const response = await fetch(p.token, { method: "POST", headers: h, body, redirect: "error" });
+        if (!response.ok) throw Error();
+        const tokens = await response.json();
         const { payload } = await jwtVerify(tokens.id_token, p.verify, {
           issuer: p.issuer,
           audience: client_id,
@@ -144,14 +166,17 @@ async function handle(req, env) {
         });
         if (
           !nonce ||
-          payload.nonce !== nonce ||
+          (key === "telegram" && !Number.isSafeInteger(payload.id)) ||
+          (key === "google" && payload.email_verified !== true) ||
+          (key === "google" && payload.nonce !== nonce) ||
+          (key === "telegram" && payload.nonce !== undefined && payload.nonce !== nonce) ||
           typeof payload.sub !== "string" ||
           !payload.sub
         )
           throw Error();
         return await login(
           key + ":" + payload.sub,
-          key === "telegram" && Boolean(env.ADMIN_TELEGRAM_ID) && String(payload.id) === String(env.ADMIN_TELEGRAM_ID),
+          key === "telegram" && adminVoter !== null && String(payload.id) === adminId,
         );
       } catch {
         return redirect("/?error=login#vote");
@@ -160,7 +185,7 @@ async function handle(req, env) {
   }
   const demo = local && env.DEMO === "1";
   if (post && demo && path === "/api/demo") return login("preview");
-  const sid = await hash(cookies.session || "");
+  const sid = await hash(cookies[cookieName("session")] || "");
   const voter = await db(
     "SELECT voter FROM sessions WHERE id=? AND expires>unixepoch()",
     sid,
@@ -168,8 +193,8 @@ async function handle(req, env) {
   const isAdmin =
     !!voter &&
     !!(await db(
-      "SELECT 1 AS allowed FROM organizers WHERE session_id=?",
-      sid,
+      "SELECT 1 AS allowed FROM organizer_owners WHERE session_id=? AND owner=?",
+      sid, adminVoter,
     ).first());
   const adminPath = path === "/api/admin";
   if (adminPath && !isAdmin) return fail(403);
@@ -178,7 +203,9 @@ async function handle(req, env) {
     cookie("session", "", 0);
     return json({ ok: true });
   }
-  const body = post ? (await req.json().catch(() => null)) || {} : {};
+  if (post && Number(req.headers.get("content-length")) > 2048) return fail(413);
+  const body = post ? await req.json().catch(() => null) : {};
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail();
   if (adminPath && post) {
     const { command, category } = body;
     if (command === "invite") {
@@ -213,9 +240,9 @@ async function handle(req, env) {
       if (!out.meta.changes) return fail(409);
     } else return fail();
   }
+  const requireInvite = !local || env.INVITES === "1";
   const invited =
-    !env.INVITES ||
-    env.INVITES !== "1" ||
+    !requireInvite ||
     isAdmin ||
     !!(
       voter &&
@@ -242,7 +269,7 @@ async function handle(req, env) {
         phase,
         totals,
         published,
-        invites: env.INVITES === "1",
+        invites: requireInvite,
         participants: await env.DB.prepare(
           "SELECT COUNT(DISTINCT voter) AS n FROM votes",
         ).first("n"),
@@ -270,6 +297,8 @@ async function handle(req, env) {
   }
   if (!voter) return fail(401);
   if (post && path === "/api/redeem" && !invited) {
+    if (await limited("redeem", voter, 8) || (ip && await limited("redeem-ip", ip, 40))) return fail(429);
+    if (typeof body.code !== "string" || !/^[A-Za-z0-9_-]{16}$/.test(body.code.trim())) return fail(403);
     const update = await db(
       "UPDATE OR IGNORE invites SET voter=? WHERE code=? AND voter IS NULL",
       voter,
@@ -279,6 +308,7 @@ async function handle(req, env) {
   }
   if (post && path === "/api/vote") {
     if (!invited) return fail(403);
+    if (await limited("vote", voter, 30)) return fail(429);
     const { category, choice } = body;
     if (
       !awards.find((a) => a.id === category)?.items.some((i) => i.id === choice)

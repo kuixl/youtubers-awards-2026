@@ -239,6 +239,10 @@ export async function adminPanel(ctx) {
     const count = (i) =>
       totals.find((t) => t.category === a.id && t.choice === i.id)?.n || 0;
     const sum = a.items.reduce((n, i) => n + count(i), 0);
+    const top = Math.max(...a.items.map(count));
+    const leaders = a.items.filter(i => count(i) === top).map(i => i.name);
+    const title = leaders.length > 1 ? "Ничья" : "Лидирует";
+    node("p", sum ? title + " — " + leaders.join(", ") : "Пока нет голосов", "leaders", block);
     for (const i of [...a.items].sort((x, y) => count(y) - count(x))) {
       const n = count(i),
         pct = sum ? Math.round((n * 10000) / sum) / 100 : 0;

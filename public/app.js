@@ -150,9 +150,9 @@ $("#menu").onclick = () => {
     .forEach((a) => (a.onclick = () => dialog.close()));
 };
 function login(pending) {
-  const links = ["telegram", "google"]
+  const links = ["telegram", "google"].filter(k => k === "telegram" || me.ready.includes(k))
     .map((k) => {
-      const name = k === "google" ? "Google" : "Telegram";
+      const name = k === "google" ? "Google (Gmail)" : "Telegram";
       return me.ready.includes(k)
         ? '<a class="option" href="/api/auth/' +
             k +
@@ -164,7 +164,7 @@ function login(pending) {
         : '<button class="option" disabled>' +
             icon(k === "telegram" ? "send" : "mail") +
             name +
-            " · не подключён</button>";
+            " · вход пока недоступен</button>";
     })
     .join("");
   modal(
@@ -216,6 +216,13 @@ $("#account").onclick = () => {
   dialog.scrollTop = 0;
   const signout = content.querySelector("button");
   signout.insertAdjacentHTML("afterbegin", icon("log-out"));
+  if (!me.invited) {
+    const invite = document.createElement("button");
+    invite.className = "option";
+    invite.textContent = "Ввести приглашение";
+    invite.onclick = () => redeem();
+    signout.before(invite);
+  }
   if (me.admin) {
     signout.insertAdjacentHTML(
       "beforebegin",
@@ -686,6 +693,10 @@ function choose(a, i, b) {
       }
       toast("Голос учтён");
     } catch (err) {
+      if (err.message === "429") {
+        modal("Подожди минуту", "Слишком много изменений подряд. Предыдущий голос сохранён.");
+        return;
+      }
       if (err.message === "401") {
         me.logged = false;
         return login(data);
@@ -748,11 +759,12 @@ function redeem(data) {
     form.querySelector("button").disabled = true;
     try {
       await request("/api/redeem", { code: form.querySelector("input").value });
-      sessionStorage.setItem("pending", JSON.stringify(data));
+      if (data) sessionStorage.setItem("pending", JSON.stringify(data));
       location.reload();
-    } catch {
-      form.querySelector("p").textContent =
-        "Код не принят. Проверь его или войди в уже привязанный аккаунт.";
+    } catch (error) {
+      form.querySelector("p").textContent = error.message === "429"
+        ? "Слишком много попыток. Подожди минуту."
+        : "Код не принят. Проверь его или войди в уже привязанный аккаунт.";
       form.querySelector("button").disabled = false;
     }
   };

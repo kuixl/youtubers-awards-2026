@@ -107,7 +107,7 @@ try {
       .locator("#stage h2")
       .innerText()
       .then((s) => s.toLowerCase()),
-    "костина хата",
+    "пасха",
   );
   assert.deepEqual(errors, []);
   console.log(

@@ -12,4 +12,29 @@ Node.js 24: `npm ci`, `npm run db`, `npm run dev`. Локальный адрес
 Включены утвержденные материалы номинаций и переданные владельцем обложки/видео. Исходный экспорт переписки, частные архивные галереи, исходники и полные аудиотреки остаются локальными. Для треков предусмотрена загрузка собственного файла; материал можно добавить только с разрешением на публикацию. Репозиторий не является развернутым сайтом. Не публиковать личные архивы или ключи.
 
 ## Следующие задачи агента
-Не менять согласованный визуал, имена и структуру без указания владельца. Исправлять по фактическим дефектам, проверять 1440/390 и 320px, перемотку (MP4 H.264/AAC), OAuth, роли, блокировку и публикацию результатов. Не запускать множество агентов по мелким задачам.
+Не менять согласованный визуал, имена и структуру без указания владельца. Исправлять по фактическим дефектам, проверять 1440/390 и 320px, перемотку (MP4 H.264/AAC), OAuth, роли, блокировку и публикацию результатов. Не запускать множество агентов по мелким задачам.## Telegram на сервере NY Mogg Awards
+
+Для https://moggawards.duckdns.org сначала настрой DuckDNS и HTTPS. В BotFather открой Web Login у бота. Добавь адрес сайта и https://moggawards.duckdns.org/api/callback/telegram. Если адрес изменится, обнови оба URL и SITE_ORIGIN.
+
+В закрытом файле .env на сервере задай SITE_ORIGIN (HTTPS без завершающего слеша), TELEGRAM_ID и TELEGRAM_SECRET из Web Login, ADMIN_TELEGRAM_ID (числовой ID организатора). Запусти npm ci --omit=dev и node --env-file=.env server.mjs. Сохраняй каталог data между обновлениями. SQLite создаётся автоматически. Прокси должен передавать Host и самостоятельно задавать X-Real-IP. Пример Caddy с заменой пути на свой.
+
+    moggawards.duckdns.org {
+        header {
+            X-Frame-Options DENY
+            X-Content-Type-Options nosniff
+            Referrer-Policy no-referrer
+            Content-Security-Policy "default-src 'self'; media-src 'self' blob:; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+        }
+        handle /api/* {
+            reverse_proxy 127.0.0.1:8788 {
+                header_up X-Real-IP {remote_host}
+            }
+        }
+        handle {
+            root * /srv/awards/public
+            rewrite /show /show.html
+            file_server
+        }
+    }
+
+Через «Мои голоса» → «Панель организатора» выдай по одному приглашению участникам. Там же видны лидеры, количество голосов и CSV до публикации. Участники видят только свой выбор до объявления результатов.

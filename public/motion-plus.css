@@ -137,10 +137,21 @@ html.still .hero .scene .portraits{transform:none}
   mask-composite:intersect;
 }
 
-/* The counter is outside the absolute-positioned carousel. Reserve space for
-   two-line labels and the complete button, rather than overlaying the counter. */
-#vote .category-list{height:calc(var(--size) + 190px)}
-#vote .category .primary{flex-shrink:0}
-#vote .trophy-count{margin:24px auto 14px;min-height:24px;flex-shrink:0}
-@media(max-width:800px){#vote .category-list{height:calc(var(--size) + 190px)}#vote .trophy-count{margin-top:20px}}
-@media(max-height:690px) and (min-width:801px){#vote .category-list{height:calc(var(--size) + 190px)}}
+/* Keep all slides in one grid cell so the tallest title sets the clearance. */
+#vote .category-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+  gap: 0;
+}
+#vote .category-list .category {
+  position: relative;
+  grid-area: 1 / 1;
+  height: auto;
+}
+#vote .category .primary { flex-shrink: 0; }
+#vote .trophy-count {
+  margin: 24px auto 14px;
+  min-height: 24px;
+  flex-shrink: 0;
+}

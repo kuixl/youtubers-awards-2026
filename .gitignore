@@ -8,3 +8,4 @@ dist/
 *.sqlite*
 *.rar
 *.zip
+data/
