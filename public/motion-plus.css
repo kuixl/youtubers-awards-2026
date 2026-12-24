@@ -68,7 +68,7 @@ html.still .official-hosts img{transform:none}
 .scene .crystal-field{mix-blend-mode:normal;opacity:.92}
 .motion-cursor{display:none!important}
 #vote section:not(:has(.category-list)){padding-block:clamp(36px,6vw,76px)}
-#vote .grid{gap:clamp(30px,4vw,64px) clamp(20px,3vw,44px);margin:clamp(34px,5vw,58px) auto clamp(40px,6vw,80px)}
+#vote .grid{row-gap:clamp(30px,4vw,64px);margin:clamp(34px,5vw,58px) auto clamp(40px,6vw,80px)}
 #vote .ballot-back,#vote .ballot-next{min-height:66px;min-width:min(100%,300px);padding:14px 38px;font-size:clamp(19px,2.1vw,24px);line-height:1.25;gap:13px;text-align:center}
 #vote .ballot-back{margin-bottom:30px}
 #vote .ballot-next{margin:12px auto 34px}
@@ -76,7 +76,6 @@ html.still .official-hosts img{transform:none}
 #vote .card b{font-size:clamp(25px,2.4vw,36px);line-height:1.2}
 #vote .card .pick{min-height:60px;font-size:clamp(19px,1.8vw,23px);margin-top:12px}
 #vote .status{font-size:clamp(19px,1.7vw,23px);margin-bottom:32px}
-.ballot-progress{margin:12px auto 17px}
 .ballot-progress span{font-size:15px}
 #vote .category .primary{font-size:20px;min-height:60px}
 .hero .scene .portraits{transform:translate3d(calc(var(--stage-x,0px)*.30),0,0)}
@@ -92,7 +91,7 @@ html.still .official-hosts img{transform:none}
 .ice-cut::before,.ice-cut::after{background:linear-gradient(110deg,transparent 37%,#396ac940 43%,#8fdbff9e 48%,#fffde9d0 50%,#13498d67 52%,transparent 60%);animation-duration:.67s}
 @media(max-width:700px){
  #vote section:not(:has(.category-list)){padding-block:30px 48px}
- #vote .grid{gap:42px;margin:30px auto 42px}
+ #vote .grid{row-gap:42px;margin:30px auto 42px}
  #vote .ballot-back,#vote .ballot-next{min-height:62px;min-width:min(100%,310px);padding:12px 26px;font-size:18px}
  #vote .card .pick{min-height:56px;font-size:19px}
  #vote .ballot-back{margin-bottom:26px}

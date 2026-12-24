@@ -28,15 +28,20 @@
   margin-top: 4px;
 }
 #vote .grid {
+  --nominee-columns: 4;
+  --nominee-gap: clamp(16px, 2vw, 28px);
   width: 100%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 24px;
+  gap: 24px var(--nominee-gap);
   margin: 24px auto 32px;
 }
-.nominee {
-  width: calc((100% - 48px) / 3);
+#vote .nominee {
+  width: calc(
+    (100% - (var(--nominee-columns) - 1) * var(--nominee-gap)) /
+      var(--nominee-columns)
+  );
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -147,12 +152,45 @@
 #vote .ballot-next {
   margin: 0 auto;
 }
+.ballot-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 20px);
+  margin: 4px auto 9px;
+}
+.ballot-navigation .ballot-progress {
+  min-width: 0;
+  margin: 0;
+}
+.ballot-arrow {
+  flex: none;
+  width: clamp(44px, 5vw, 56px);
+  height: 44px;
+  background: transparent url(arrow.svg) center/contain no-repeat;
+}
+.ballot-arrow-prev {
+  scale: -1 1;
+}
+.ballot-arrow:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+.ballot-arrow[href]:is(:hover, :focus-visible) {
+  filter: brightness(1.35);
+}
 #vote .view-video {
   margin-top: 4px;
+  padding-inline: clamp(16px, 2vw, 28px);
 }
 .preview-video {
   width: 100%;
   max-height: 60svh;
+}
+@media (width > 960px) {
+  #vote .nominee .card .pick {
+    margin-top: auto;
+  }
 }
 @media (max-width: 960px) {
   .category {
@@ -166,8 +204,8 @@
     width: 26px;
     height: 26px;
   }
-  .nominee {
-    width: calc((100% - 24px) / 2);
+  #vote .grid {
+    --nominee-columns: 2;
   }
 }
 @media (max-width: 760px) {
@@ -178,8 +216,8 @@
   #vote section {
     width: min(94%, 520px);
   }
-  .nominee {
-    width: 100%;
+  #vote .grid {
+    --nominee-columns: 1;
   }
   .category small {
     font-size: 15px;
@@ -236,9 +274,6 @@
   #about .extras :is(a, button) {
     width: 240px;
     justify-content: center;
-  }
-  #vote .grid {
-    gap: 12px;
   }
   #vote .card:has(.monogram) {
     display: grid;
@@ -490,3 +525,57 @@ dialog:has(.reel) {
 #vote .view-video:disabled{opacity:.54;cursor:default;pointer-events:none;}
 #vote-pair .card[data-choice="malena"] .art img{object-fit:contain;object-position:center;}
 .preview-video{display:block;width:100%;max-height:72svh;background:#000;object-fit:contain;}
+
+#vote-event .nominee .card b {
+  margin-bottom: 8px;
+}
+#vote-event .nominee .card small {
+  margin: 0 0 8px;
+}
+#vote-event .nominee .card .pick {
+  margin-top: auto;
+}
+#vote-event .nominee .view-video {
+  align-self: start;
+  margin-top: 4px;
+}
+@media (width > 760px) {
+  #vote #vote-event .grid {
+    --event-row-gap: clamp(30px, 4vw, 64px);
+    display: grid;
+    grid-template-columns: repeat(calc(2 * var(--nominee-columns)), minmax(0, 1fr));
+    row-gap: 0;
+    margin-bottom: calc(clamp(40px, 6vw, 80px) - var(--event-row-gap));
+  }
+  #vote-event .grid > .nominee {
+    /* Share the card and video tracks across the row. */
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    grid-column-end: span 2;
+    width: 100%;
+    row-gap: 0;
+    align-items: stretch;
+    padding-bottom: var(--event-row-gap);
+  }
+}
+@media (width > 960px) {
+  #vote-event .nominee .card b {
+    font-size: clamp(24px, 2.2vw, 31px);
+  }
+  /* Start incomplete rows between columns to keep them centered. */
+  #vote-event .nominee:nth-child(4n + 1):nth-last-child(3) {
+    grid-column-start: 2;
+  }
+  #vote-event .nominee:nth-child(4n + 1):nth-last-child(2) {
+    grid-column-start: 3;
+  }
+  #vote-event .nominee:nth-child(4n + 1):last-child {
+    grid-column-start: 4;
+  }
+}
+@media (760px < width <= 960px) {
+  #vote-event .nominee:nth-child(2n + 1):last-child {
+    grid-column-start: 2;
+  }
+}

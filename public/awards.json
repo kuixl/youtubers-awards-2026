@@ -149,6 +149,12 @@
         "id": "mine",
         "name": "Штольня",
         "photo": "/album/event-mine.webp"
+      },
+      {
+        "id": "detroit-cypher",
+        "name": "Детройт сайфер",
+        "photo": "/album/event-detroit-cypher.png",
+        "video": "/party-videos/detroit-cypher.mp4"
       }
     ]
   },

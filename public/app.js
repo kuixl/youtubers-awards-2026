@@ -271,7 +271,6 @@ function routeBallot() {
   if (displayed) {
     section.id = "vote-" + displayed.id;
     renderCategory(section, displayed);
-    ballotProgress(displayed);
     if (
       !document.documentElement.classList.contains("still") &&
       !matchMedia("(prefers-reduced-motion:reduce)").matches
@@ -416,27 +415,19 @@ function portrait(art, i) {
   }
 }
 function ballotProgress(a) {
-  const section = vote.querySelector("section");
-  if (!section || me.closed) return;
-  let progress = section.querySelector(".ballot-progress");
-  if (!progress) {
-    progress = document.createElement("div");
-    progress.className = "ballot-progress";
-    progress.setAttribute("role","status");
-    section.querySelector(".status")?.before(progress);
-  }
-  const done = awards.filter(x => me.votes[x.id]).length;
-  progress.setAttribute("aria-label","Пройдено номинаций: " + done + " из " + awards.length);
+  const progress = vote.querySelector(".ballot-progress");
+  const done = awards.filter((x) => me.votes[x.id]).length;
+  progress.setAttribute("aria-label", `Пройдено номинаций: ${done} из ${awards.length}`);
   progress.replaceChildren();
-  awards.forEach(x => {
-    const dot=document.createElement("i");
-    dot.setAttribute("aria-hidden","true");
-    dot.classList.toggle("done",!!me.votes[x.id]);
-    dot.classList.toggle("current",x.id===a.id);
+  awards.forEach((x) => {
+    const dot = document.createElement("i");
+    dot.setAttribute("aria-hidden", "true");
+    dot.classList.toggle("done", !!me.votes[x.id]);
+    dot.classList.toggle("current", x.id === a.id);
     progress.append(dot);
   });
-  const count=document.createElement("span");
-  count.textContent=done+" / "+awards.length;
+  const count = document.createElement("span");
+  count.textContent = `${done} / ${awards.length}`;
   progress.append(count);
 }
 function updateSelection(a) {
@@ -458,13 +449,25 @@ function updateSelection(a) {
   }
 }
 function renderCategory(s, a) {
-  const next = awards[awards.indexOf(a) + 1];
+  const index = awards.indexOf(a);
+  const previous = awards[index - 1];
+  const next = awards[index + 1];
+  const arrow = (category, direction, label) => {
+    const attrs = `class="ballot-arrow ballot-arrow-${direction}" aria-label="${label}"`;
+    return category
+      ? `<a ${attrs} href="#vote-${category.id}" title="${label}"></a>`
+      : `<button ${attrs} type="button" disabled></button>`;
+  };
   s.innerHTML =
     '<a class="option ballot-back" href="#vote">' +
     icon("arrow-left") +
     'Все номинации</a><h2 tabindex="-1">' +
     a.title +
-    '</h2><p class="status" role="status"></p><div class="grid"></div>' +
+    '</h2><div class="ballot-navigation" role="group" aria-label="Переход между номинациями">' +
+    arrow(previous, "prev", "Предыдущая номинация") +
+    (me.closed ? "" : '<div class="ballot-progress" role="status"></div>') +
+    arrow(next, "next", "Следующая номинация") +
+    '</div><p class="status" role="status"></p><div class="grid"></div>' +
     (next
       ? '<a class="option ballot-next" href="#vote-' +
         next.id +
