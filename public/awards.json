@@ -381,5 +381,45 @@
         "photo": "/album/cover-nonstop.webp"
       }
     ]
+  },
+  {
+    "id": "zavoz",
+    "title": "Завоз года",
+    "crest": "sparkles",
+    "trophy": "/trophy-zavoz.webp",
+    "items": [
+      {
+        "id": "kirill-mud",
+        "name": "Кирилл прыгнул в тину"
+      },
+      {
+        "id": "yan-cowboy",
+        "name": "Янчик ковбой"
+      },
+      {
+        "id": "kostya-video",
+        "name": "Костя некое видео..."
+      },
+      {
+        "id": "lesha-lyuba",
+        "name": "Леша Люба (отправил в рехаб)"
+      },
+      {
+        "id": "andrey-easter",
+        "name": "Андрей пасха БАДИ ДАБЛ"
+      },
+      {
+        "id": "amin-lina",
+        "name": "Амин вирт с линой"
+      },
+      {
+        "id": "yan-yasenevo-dacha",
+        "name": "Янчик мертвый (ясенево + дача кости)"
+      },
+      {
+        "id": "kevinmogg-tiktok",
+        "name": "Тикток аккаунт KevinMogg"
+      }
+    ]
   }
 ]

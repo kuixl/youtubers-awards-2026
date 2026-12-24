@@ -4,7 +4,7 @@ const dialog = $("dialog"),
   vote = $("#vote");
 let me, awards, timer;
 import { icon, motion, adminPanel, entrance } from "./event.js";
-import { mountTrophies } from "./trophy.js";
+import { mountTrophies, setTrophyArt } from "./trophy.js";
 import { attachPlayer } from "./player.js";
 import { memories, album } from "./memories.js";
 memories();
@@ -204,15 +204,16 @@ $("#account").onclick = () => {
     `<div class="cabinet"><p>Твой выбор · ${filled} из ${awards.length}</p>
     <div class="vote-strip">${awards.map((a) => `<i class="${me.votes[a.id] ? "lit" : ""}"></i>`).join("")}</div>
     <div class="shelf">${awards
-      .map((a, n) => {
+      .map((a) => {
         const choice = a.items.find((i) => i.id === me.votes[a.id]);
-        return `<a class="choice" href="#vote-${a.id}" data-picked="${!!choice}"><i style="--x:${((n % 4) * 100) / 3}%;--y:${n < 4 ? 0 : 100}%"></i><span><small>${a.title}</small><b>${choice?.name || (me.closed ? "Без голоса" : "Выбрать")}</b></span>${icon(choice ? "circle-check" : "chevron-right")}</a>`;
+        return `<a class="choice" href="#vote-${a.id}" data-picked="${!!choice}"><i aria-hidden="true"></i><span><small>${a.title}</small><b>${choice?.name || (me.closed ? "Без голоса" : "Выбрать")}</b></span>${icon(choice ? "circle-check" : "chevron-right")}</a>`;
       })
       .join("")}</div></div><button class="option">Выйти</button>`,
   );
-  content
-    .querySelectorAll(".choice")
-    .forEach((link) => (link.onclick = () => dialog.close()));
+  content.querySelectorAll(".choice").forEach((link, index) => {
+    setTrophyArt(link.querySelector("i"), awards[index], index);
+    link.onclick = () => dialog.close();
+  });
   dialog.scrollTop = 0;
   const signout = content.querySelector("button");
   signout.insertAdjacentHTML("afterbegin", icon("log-out"));
@@ -345,7 +346,7 @@ function routeBallot() {
         icon(me.votes[a.id] && !me.closed ? "circle-check" : "chevron-right");
       section.querySelector(".category-list").append(link);
     }
-    mountTrophies(section, previous?.id);
+    mountTrophies(section, awards, previous?.id);
     if (location.hash.startsWith("#vote")) {
       const origin =
         section.querySelectorAll(".category")[awards.indexOf(previous)];

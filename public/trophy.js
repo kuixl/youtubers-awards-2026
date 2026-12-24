@@ -1,6 +1,18 @@
 import { icon } from "./event.js";
 
-export function mountTrophies(section, previousId) {
+export function setTrophyArt(element, award, index) {
+  if (award.trophy) {
+    element.style.backgroundImage = `url("${award.trophy}")`;
+    element.style.backgroundPosition = "center";
+    element.style.backgroundSize = "contain";
+    element.style.backgroundRepeat = "no-repeat";
+    return;
+  }
+  element.style.setProperty("--x", ((index % 4) * 100) / 3 + "%");
+  element.style.setProperty("--y", index < 4 ? "0%" : "100%");
+}
+
+export function mountTrophies(section, awards, previousId) {
   const list = section.querySelector(".category-list");
   const links = [...list.querySelectorAll(".category")];
   const total = links.length;
@@ -56,11 +68,7 @@ export function mountTrophies(section, previousId) {
     statue.replaceChildren();
     statue.className = "statue";
     statue.setAttribute("aria-hidden", "true");
-    statue.style.setProperty(
-      "--x",
-      ["0%", "33.333%", "66.667%", "100%"][i % 4],
-    );
-    statue.style.setProperty("--y", i < 4 ? "0%" : "100%");
+    setTrophyArt(statue, awards[i], i);
     link.querySelector(":scope > svg")?.remove();
     const action = document.createElement("span");
     action.className = "primary";

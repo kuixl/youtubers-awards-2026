@@ -1,4 +1,5 @@
 import { icon } from "./event.js";
+import { setTrophyArt } from "./trophy.js";
 const $ = (s) => document.querySelector(s),
   stage = $("#stage"),
   reveal = $("#reveal"),
@@ -29,9 +30,7 @@ const node = (tag, cls, text) => {
 };
 function trophy(award) {
   const el = node("div", "show-trophy");
-  const n = awards.indexOf(award);
-  el.style.setProperty("--x", ((n % 4) * 100) / 3 + "%");
-  el.style.setProperty("--y", n < 4 ? "0%" : "100%");
+  setTrophyArt(el, award, index);
   el.setAttribute("aria-hidden", "true");
   return el;
 }
