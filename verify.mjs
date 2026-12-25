@@ -110,12 +110,12 @@ assert.equal((await control("publish", "party")).status, 409);
 assert.equal((await control("draft")).status, 200);
 assert.equal((await pick(guest, "kostya")).status, 403);
 assert.equal((await control("open", null, "draft")).status, 200);
-assert.equal((await pick(guest, "kostya")).status, 403);
-env.INVITES = "1";
-assert.equal((await pick(guest, "kostya")).status, 403);
-const { code } = await (await control("invite")).json();
-assert.equal((await api("redeem", guest, { code })).status, 200);
-assert.equal((await api("redeem", other, { code })).status, 403);
+assert.equal((await me(guest)).canVote, true);
+assert.equal((await me(other)).canVote, false);
+assert.equal((await pick("", "kostya")).status, 401);
+assert.equal((await pick(other, "kostya")).status, 403);
+assert.equal((await control("invite")).status, 400);
+assert.equal((await api("redeem", guest, { code: "obsolete" })).status, 404);
 assert.equal((await pick(guest, "kostya")).status, 200);
 assert.equal((await pick(guest, "rezida")).status, 200);
 assert.equal((await pick(admin, "kostya")).status, 200);
@@ -136,10 +136,10 @@ for (const viewer of [guest, viewerTwo, viewerThree]) {
   assert.equal(stats.canManage, false);
   assert.equal(stats.participants, 2);
   assert.deepEqual(stats.totals.map(({ n }) => n), [1, 1]);
-  for (const command of ["invite", "closed", "publish"])
+  for (const command of ["closed", "publish"])
     assert.equal((await api("admin", viewer, { command, category: "party" })).status, 403);
 }
-assert.equal((await me(viewerTwo)).invited, false);
+assert.equal((await me(viewerTwo)).canVote, true);
 assert.equal((await me(matchedGoogle)).canViewResults, false);
 assert.equal((await api("admin", matchedGoogle)).status, 403);
 env.TELEGRAM_RESULTS_IDS = "102,103";
@@ -148,23 +148,9 @@ assert.equal((await api("admin", guest)).status, 403);
 assert.deepEqual((await me("")).totals, []);
 const again = await signIn("telegram", 101);
 assert.equal((await me(again)).votes.party, "rezida");
-for (let n = 0; n < 28; n++) assert.equal((await pick(again, "rezida")).status, 200);
+db.prepare("DELETE FROM limits").run();
+for (let n = 0; n < 30; n++) assert.equal((await pick(again, "rezida")).status, 200);
 assert.equal((await pick(again, "kostya")).status, 429);
-for (let n = 0; n < 7; n++) assert.equal((await api("redeem", other, { code })).status, 403);
-assert.equal((await api("redeem", other, { code })).status, 429);
-assert.equal((await control("closed")).status, 200);
-assert.equal((await pick(admin, "kostya")).status, 403);
-assert.deepEqual((await me(guest)).totals, []);
-assert.equal((await control("publish", "party")).status, 200);
-assert.equal((await control("publish", "party")).status, 200);
-assert.deepEqual(
-  (await me("")).totals.map((t) => t.n),
-  [1, 1],
-);
-assert.equal((await control("open", null, "closed")).status, 409);
-assert.equal((await api("logout", admin, {})).status, 200);
-assert.equal((await api("admin", admin)).status, 403);
-
 env.TELEGRAM_BOT_TOKEN = "123456:test_bot_token";
 env.TELEGRAM_BOT_USERNAME = "moggawards_test_bot";
 env.TELEGRAM_WEBHOOK_SECRET = "fixture_secret_at_least_32_characters";
@@ -223,7 +209,7 @@ const confirmations = await Promise.all([finishBot(flow, botCode), finishBot(flo
 assert.equal(confirmations.filter((res) => res.status === 200).length, 1);
 const telegramGuest = sessionCookie(confirmations.find((res) => res.ok));
 assert.equal((await me(telegramGuest)).admin, false);
-assert.equal((await me(telegramGuest)).invited, true);
+assert.equal((await me(telegramGuest)).canVote, true);
 assert.equal((await me(telegramGuest)).votes.party, "rezida");
 assert.equal((await finishBot(flow, botCode)).status, 410);
 const approvalFlow = await beginBot();
@@ -243,10 +229,27 @@ assert.equal((await finishBot(approvalFlow)).status, 410);
 const adminFlow = await beginBot();
 assert.equal((await webhook(adminFlow.challenge, 42424242)).status, 200);
 assert.equal((await me(sessionCookie(await finishBot(adminFlow, messageCode())))).admin, true);
+const firstTime = await beginBot();
+assert.equal((await webhook(firstTime.challenge, 104)).status, 200);
+assert.equal((await api("telegram/approve", "", { ticket: messageTicket() })).status, 200);
+const newVoter = sessionCookie(await finishBot(firstTime));
+assert.equal((await me(newVoter)).canVote, true);
+assert.equal((await api("vote", newVoter, { category: "ascend", choice: "kirill" })).status, 200);
+assert.equal((await me(newVoter)).votes.ascend, "kirill");
 const expired = await beginBot();
 db.prepare("UPDATE telegram_logins SET expires=unixepoch()-1").run();
 assert.equal((await webhook(expired.challenge, 101)).status, 200);
 assert.equal((await finishBot(expired, "ABCDEF1234")).status, 410);
+assert.equal((await control("closed")).status, 200);
+assert.equal((await pick(admin, "kostya")).status, 403);
+assert.equal((await pick(newVoter, "kostya")).status, 403);
+assert.deepEqual((await me(guest)).totals, []);
+assert.equal((await control("publish", "party")).status, 200);
+assert.equal((await control("publish", "party")).status, 200);
+assert.deepEqual((await me("")).totals.map((t) => t.n), [1, 1]);
+assert.equal((await control("open", null, "closed")).status, 409);
+assert.equal((await api("logout", admin, {})).status, 200);
+assert.equal((await api("admin", admin)).status, 403);
 console.log(
-  "OK: signed provider fixtures, Telegram bot, three results viewers, role isolation, nonce, invitations, phases, privacy, tie, publication, logout",
+  "OK: Telegram-only voting, first vote after bot login, role isolation, phases, privacy, tie, publication, logout",
 );

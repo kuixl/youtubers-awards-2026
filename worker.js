@@ -359,16 +359,17 @@ async function handle(req, env) {
     ).first());
   const adminPath = path === "/api/admin";
   if (adminPath && post && !isAdmin) return fail(403);
+  const telegramAccount = voter && (adminPath || path === "/api/me" || path === "/api/vote")
+    ? await db("SELECT telegram_id FROM telegram_voters WHERE voter=?", voter).first("telegram_id")
+    : null;
+  const canVote = Boolean(telegramAccount || isAdmin || (demo && voter && voter === await hash("preview")));
   let canViewResults = isAdmin;
-  if (!canViewResults && voter && !post && (adminPath || path === "/api/me")) {
+  if (!canViewResults && telegramAccount && !post && (adminPath || path === "/api/me")) {
     const ids = String(env.TELEGRAM_RESULTS_IDS || "").split(",")
       .map((id) => id.trim()).filter((id) => /^[1-9]\d*$/.test(id));
     if (ids.length) {
-      const account = await db("SELECT telegram_id FROM telegram_voters WHERE voter=?", voter).first("telegram_id");
-      if (account) {
-        const allowed = await Promise.all(ids.map((id) => hash("telegram-id:" + id)));
-        canViewResults = allowed.includes(account);
-      }
+      const allowed = await Promise.all(ids.map((id) => hash("telegram-id:" + id)));
+      canViewResults = allowed.includes(telegramAccount);
     }
   }
   if (adminPath && !canViewResults) return fail(403);
@@ -382,11 +383,6 @@ async function handle(req, env) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail();
   if (adminPath && post) {
     const { command, category } = body;
-    if (command === "invite") {
-      const code = random().slice(0, 16);
-      await db("INSERT INTO invites(code) VALUES(?)", await hash(code)).run();
-      return json({ code });
-    }
     if (command === "publish") {
       const list = awards.filter((a) => category === "*" || a.id === category);
       if (!list.length) return fail();
@@ -414,14 +410,6 @@ async function handle(req, env) {
       if (!out.meta.changes) return fail(409);
     } else return fail();
   }
-  const requireInvite = !local || env.INVITES === "1";
-  const invited =
-    !requireInvite ||
-    isAdmin ||
-    !!(
-      voter &&
-      (await db("SELECT 1 AS valid FROM invites WHERE voter=?", voter).first())
-    );
   if ((!post && path === "/api/me") || adminPath) {
     const phase = await env.DB.prepare(
       "SELECT phase FROM event WHERE id=1",
@@ -444,7 +432,6 @@ async function handle(req, env) {
         totals,
         published,
         canManage: isAdmin,
-        invites: requireInvite,
         participants: await env.DB.prepare(
           "SELECT COUNT(DISTINCT voter) AS n FROM votes",
         ).first("n"),
@@ -464,7 +451,7 @@ async function handle(req, env) {
       logged: !!voter,
       admin: isAdmin,
       canViewResults,
-      invited,
+      canVote,
       phase,
       published,
       closed: phase !== "open",
@@ -473,18 +460,8 @@ async function handle(req, env) {
     });
   }
   if (!voter) return fail(401);
-  if (post && path === "/api/redeem" && !invited) {
-    if (await limited("redeem", voter, 8) || (ip && await limited("redeem-ip", ip, 40))) return fail(429);
-    if (typeof body.code !== "string" || !/^[A-Za-z0-9_-]{16}$/.test(body.code.trim())) return fail(403);
-    const update = await db(
-      "UPDATE OR IGNORE invites SET voter=? WHERE code=? AND voter IS NULL",
-      voter,
-      await hash(String(body.code).trim()),
-    ).run();
-    return update.meta.changes ? json({ ok: true }) : fail(403);
-  }
   if (post && path === "/api/vote") {
-    if (!invited) return fail(403);
+    if (!canVote) return fail(403);
     if (await limited("vote", voter, 30)) return fail(429);
     const { category, choice } = body;
     if (

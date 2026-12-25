@@ -37,7 +37,7 @@ try {
       json: {
         logged: true,
         admin: true,
-        invited: true,
+        canVote: true,
         votes: {},
         published,
         closed: phase !== "open",
@@ -53,7 +53,7 @@ try {
       else phase = command;
     }
     return r.fulfill({
-      json: { participants: 5, phase, totals, published, canManage: true, invites: false },
+      json: { participants: 5, phase, totals, published, canManage: true },
     });
   });
   await p.reload();

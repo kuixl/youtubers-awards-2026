@@ -224,19 +224,6 @@ export async function adminPanel(ctx) {
     button(controls, "Объявить всех", "trophy", () =>
       confirmAction("Объявить всех?", "publish", "*"),
     );
-  if (canManage && state.invites)
-    button(controls, "Создать приглашение", "ticket", async (e) => {
-      const b = e.currentTarget;
-      b.disabled = true;
-      try {
-        const { code } = await request("/api/admin", { command: "invite" });
-        node("p", "Одноразовый код — " + code, "code", controls);
-      } catch {
-        node("p", "Код не создан", null, controls);
-      } finally {
-        b.disabled = false;
-      }
-    });
   for (const a of awards) {
     const block = node("section", "", "summary");
     node("h3", a.title, null, block);

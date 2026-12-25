@@ -3,7 +3,7 @@ const dialog = $("dialog"),
   content = $("#content"),
   vote = $("#vote");
 let me, awards, timer;
-import { icon, motion, adminPanel, entrance } from "./event.js?v=results-panel";
+import { icon, motion, adminPanel, entrance } from "./event.js?v=telegram-voting";
 import { mountTrophies, setTrophyArt } from "./trophy.js";
 import { attachPlayer } from "./player.js";
 import { memories, album } from "./memories.js";
@@ -150,7 +150,7 @@ $("#menu").onclick = () => {
     .forEach((a) => (a.onclick = () => dialog.close()));
 };
 function login(pending) {
-  const links = ["telegram", "google"]
+  const links = (pending ? ["telegram"] : ["telegram", "google"])
     .map((k) => {
       if (k === "telegram" && me.telegramBot)
         return '<button class="option" id="telegram-login">' + icon("send") + "Войти через Telegram</button><p role=\"status\" hidden></p>";
@@ -175,8 +175,8 @@ function login(pending) {
       (!me.ready.length && !me.local
         ? "Вход пока не подключён. Можно посмотреть номинации и вернуться позже."
         : pending
-        ? "Войди, чтобы подтвердить свой голос."
-        : "Войди, чтобы голосовать и видеть свой выбор.") +
+        ? "Войди через Telegram, чтобы проголосовать."
+        : "Войди через Telegram, чтобы голосовать и видеть свой выбор.") +
       "</p>" +
       links +
       (me.local
@@ -228,7 +228,7 @@ function waitForTelegramApproval(form) {
       if (error.message === "410") {
         const state = await request("/api/me").catch(() => null);
         stop();
-        if (state?.logged) reloadAfterTelegram();
+        if (state?.canVote) reloadAfterTelegram();
         else {
           sessionStorage.removeItem(telegramAttemptKey);
           form.querySelector('[role="status"]').textContent = "Ссылка истекла. Начни вход снова.";
@@ -326,13 +326,6 @@ $("#account").onclick = () => {
   dialog.scrollTop = 0;
   const signout = content.querySelector("button");
   signout.insertAdjacentHTML("afterbegin", icon("log-out"));
-  if (!me.invited) {
-    const invite = document.createElement("button");
-    invite.className = "option";
-    invite.textContent = "Ввести приглашение";
-    invite.onclick = () => redeem();
-    signout.before(invite);
-  }
   if (me.canViewResults || me.admin) {
     signout.insertAdjacentHTML(
       "beforebegin",
@@ -781,9 +774,8 @@ function results(a, count) {
 }
 function choose(a, i, b) {
   const data = { category: a.id, choice: i.id };
-  if (!me.logged) return login(data);
-  if (!me.invited) return redeem(data);
   if (me.closed) return;
+  if (!me.canVote) return login(data);
   const current = me.votes[a.id];
   if (i.id === current)
     return modal(
@@ -832,6 +824,7 @@ function choose(a, i, b) {
       }
       if (err.message === "401") {
         me.logged = false;
+        me.canVote = false;
         return login(data);
       }
       modal(
@@ -872,14 +865,14 @@ try {
     request("/api/me"),
   ]);
   const attempt = JSON.parse(sessionStorage.getItem(telegramAttemptKey) || "null");
-  const waitingForTelegram = !me.logged && me.telegramBot && attempt?.expires > Date.now();
+  const waitingForTelegram = !me.canVote && me.telegramBot && attempt?.expires > Date.now();
   const pending = JSON.parse(sessionStorage.getItem("pending") || "null");
   if (!waitingForTelegram) {
     sessionStorage.removeItem(telegramAttemptKey);
     sessionStorage.removeItem("pending");
   }
   const a =
-    me.logged && pending && awards.find((x) => x.id === pending.category);
+    me.canVote && pending && awards.find((x) => x.id === pending.category);
   const i = a && a.items.find((x) => x.id === pending.choice);
   const failed = location.search.includes("error=login");
   if (location.search || i)
@@ -895,7 +888,7 @@ try {
     routeBallot();
     showTelegramReturn(result);
   });
-  if (!me.logged && (telegramResult === "confirmed" || telegramResult === "failed"))
+  if (!me.canVote && (telegramResult === "confirmed" || telegramResult === "failed"))
     showTelegramReturn(telegramResult);
   else if (waitingForTelegram)
     showTelegramWaiting(attempt);
@@ -916,25 +909,4 @@ try {
   vote.innerHTML =
     'Не удалось загрузить голосование. <button class="option">Повторить</button>';
   vote.querySelector("button").onclick = () => location.reload();
-}
-function redeem(data) {
-  modal(
-    "Приглашение",
-    '<p>Введи одноразовый код от организатора. Он привяжется к этому аккаунту.</p><form><input aria-label="Код приглашения" required maxlength="32"><button class="option">Продолжить</button><p role="status"></p></form>',
-  );
-  const form = content.querySelector("form");
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    form.querySelector("button").disabled = true;
-    try {
-      await request("/api/redeem", { code: form.querySelector("input").value });
-      if (data) sessionStorage.setItem("pending", JSON.stringify(data));
-      location.reload();
-    } catch (error) {
-      form.querySelector("p").textContent = error.message === "429"
-        ? "Слишком много попыток. Подожди минуту."
-        : "Код не принят. Проверь его или войди в уже привязанный аккаунт.";
-      form.querySelector("button").disabled = false;
-    }
-  };
 }
