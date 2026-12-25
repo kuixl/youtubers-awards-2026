@@ -30,6 +30,16 @@ const telegramCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(5)), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("").toUpperCase();
+const telegramRequestNumber = (challenge) => challenge.slice(0, 6);
+async function telegramApprovalTicket(secret, challenge, telegramId) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  return base64url.encode(new Uint8Array(await crypto.subtle.sign(
+    "HMAC", key, encoder.encode(`telegram-approval:${challenge}:${telegramId}`),
+  )));
+}
 export function telegramBotConfigured(env) {
   return /^\d+:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_BOT_TOKEN || "") &&
     /^[A-Za-z0-9_]{5,32}$/.test(env.TELEGRAM_BOT_USERNAME || "") &&
@@ -143,15 +153,24 @@ async function handle(req, env) {
     }
     const start = /^\/start(?: ([A-Za-z0-9_-]{43}))?$/.exec(message.text || "");
     if (!start) return json({ ok: true });
-    const code = start[1] && await db(
+    const challenge = start[1], telegramId = String(sender.id);
+    const challengeHash = challenge && await hash(challenge);
+    const code = challengeHash && await db(
       "UPDATE telegram_logins SET telegram_id=COALESCE(telegram_id, ?), code=COALESCE(code, ?) " +
       "WHERE challenge=? AND expires>unixepoch() AND (telegram_id IS NULL OR telegram_id=?) RETURNING code",
-      String(sender.id), telegramCode(), await hash(start[1]), String(sender.id),
+      telegramId, telegramCode(), challengeHash, telegramId,
     ).first("code");
-    const sent = code
+    const ticket = code && await telegramApprovalTicket(env.TELEGRAM_WEBHOOK_SECRET, challenge, telegramId);
+    const approval = ticket && await db(
+      "INSERT INTO telegram_login_approvals (challenge,ticket_hash) " +
+      "SELECT challenge,? FROM telegram_logins WHERE challenge=? AND expires>unixepoch() " +
+      "ON CONFLICT(challenge) DO UPDATE SET ticket_hash=excluded.ticket_hash RETURNING challenge",
+      await hash(ticket), challengeHash,
+    ).first("challenge");
+    const sent = approval
       ? await telegramReply(env, sender.id,
-        `Вход в Mogg Awards. Если ты начал вход на сайте, вернись к голосованию. Если открылся другой браузер, введи этот код в исходной вкладке: ${code}. Код действует до 10 минут.`,
-        [[{ text: "Вернуться к голосованию", url: `${origin}/#telegram-login=${code}` }]],
+        `Вход в Mogg Awards. Сверь номер запроса ${telegramRequestNumber(challenge)} с номером на сайте. Подтверждай вход, только если сам его начал. Код для ручного входа: ${code}`,
+        [[{ text: "Подтвердить вход", url: `${origin}/#telegram-approve=${ticket}` }]],
       )
       : await telegramReply(env, sender.id,
         "Начни вход на сайте Mogg Awards, чтобы получить новую ссылку.",
@@ -177,26 +196,61 @@ async function handle(req, env) {
         await hash(challenge), await hash(browser), telegramLoginAge),
     ]);
     cookie("bot_flow", browser, telegramLoginAge);
-    return json({ url: `https://t.me/${env.TELEGRAM_BOT_USERNAME}?start=${challenge}` });
+    return json({
+      url: `https://t.me/${env.TELEGRAM_BOT_USERNAME}?start=${challenge}`,
+      requestNumber: telegramRequestNumber(challenge),
+    });
+  }
+  if (post && path === "/api/telegram/approve") {
+    if (!botReady) return fail(404);
+    if (Number(req.headers.get("content-length")) > 2048) return fail(413);
+    const body = await req.json().catch(() => null);
+    if (typeof body?.ticket !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(body.ticket)) return fail();
+    const approved = await db(
+      "UPDATE telegram_login_approvals SET approved=1 WHERE ticket_hash=? " +
+      "AND challenge IN (SELECT challenge FROM telegram_logins WHERE expires>unixepoch() AND telegram_id IS NOT NULL) " +
+      "RETURNING challenge",
+      await hash(body.ticket),
+    ).first();
+    return approved ? json({ ok: true }) : fail(410);
   }
   if (post && path === "/api/telegram/finish") {
     if (!botReady) return fail(404);
     if (Number(req.headers.get("content-length")) > 2048) return fail(413);
     const body = await req.json().catch(() => null);
-    if (typeof body?.code !== "string" || !/^[0-9A-F]{10}$/.test(body.code)) return fail();
+    if (!body || typeof body !== "object" || Array.isArray(body)) return fail();
     const browser = cookies[cookieName("bot_flow")];
     if (!browser) return fail(410);
     const browserHash = await hash(browser);
-    const attempt = await db(
-      "UPDATE telegram_logins SET attempts=attempts+1 WHERE browser=? AND expires>unixepoch() AND attempts<8 RETURNING attempts",
-      browserHash,
-    ).first();
-    if (!attempt) return fail(410);
-    const telegramId = await db(
-      "DELETE FROM telegram_logins WHERE browser=? AND code=? AND expires>unixepoch() RETURNING telegram_id",
-      browserHash, body.code,
-    ).first("telegram_id");
-    if (!telegramId) return fail(403);
+    let telegramId;
+    if (body.code === undefined) {
+      const flow = await db(
+        "SELECT COALESCE(a.approved,0) AS approved FROM telegram_logins AS l " +
+        "LEFT JOIN telegram_login_approvals AS a ON a.challenge=l.challenge " +
+        "WHERE l.browser=? AND l.expires>unixepoch()",
+        browserHash,
+      ).first();
+      if (!flow) return fail(410);
+      if (!flow.approved) return json({ pending: true });
+      telegramId = await db(
+        "DELETE FROM telegram_logins WHERE browser=? AND expires>unixepoch() " +
+        "AND challenge IN (SELECT challenge FROM telegram_login_approvals WHERE approved=1) RETURNING telegram_id",
+        browserHash,
+      ).first("telegram_id");
+      if (!telegramId) return fail(410);
+    } else {
+      if (typeof body.code !== "string" || !/^[0-9A-F]{10}$/.test(body.code)) return fail();
+      const attempt = await db(
+        "UPDATE telegram_logins SET attempts=attempts+1 WHERE browser=? AND expires>unixepoch() AND attempts<8 RETURNING attempts",
+        browserHash,
+      ).first();
+      if (!attempt) return fail(410);
+      telegramId = await db(
+        "DELETE FROM telegram_logins WHERE browser=? AND code=? AND expires>unixepoch() RETURNING telegram_id",
+        browserHash, body.code,
+      ).first("telegram_id");
+      if (!telegramId) return fail(403);
+    }
     await createSession(await telegramVoter(telegramId), adminVoter !== null && telegramId === adminId);
     cookie("bot_flow", "", 0);
     return json({ ok: true });

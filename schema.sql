@@ -10,4 +10,5 @@ CREATE TABLE IF NOT EXISTS limits (bucket TEXT NOT NULL, minute INTEGER NOT NULL
 CREATE INDEX IF NOT EXISTS limits_minute ON limits(minute);
 CREATE TABLE IF NOT EXISTS telegram_logins (challenge TEXT PRIMARY KEY, browser TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL, telegram_id TEXT, code TEXT, attempts INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS telegram_logins_expires ON telegram_logins(expires);
+CREATE TABLE IF NOT EXISTS telegram_login_approvals (challenge TEXT PRIMARY KEY REFERENCES telegram_logins(challenge) ON DELETE CASCADE, ticket_hash TEXT UNIQUE NOT NULL, approved INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS telegram_voters (telegram_id TEXT PRIMARY KEY, voter TEXT UNIQUE NOT NULL);
