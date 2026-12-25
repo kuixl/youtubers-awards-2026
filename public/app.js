@@ -152,6 +152,8 @@ $("#menu").onclick = () => {
 function login(pending) {
   const links = ["telegram", "google"]
     .map((k) => {
+      if (k === "telegram" && me.telegramBot)
+        return '<button class="option" id="telegram-login">' + icon("send") + "Войти через Telegram</button><p role=\"status\" hidden></p>";
       const name = k === "google" ? "Google (Gmail)" : "Telegram";
       return me.ready.includes(k)
         ? '<a class="option" href="/api/auth/' +
@@ -186,6 +188,8 @@ function login(pending) {
       ? sessionStorage.setItem("pending", JSON.stringify(pending))
       : sessionStorage.removeItem("pending");
   content.querySelectorAll("a").forEach((a) => (a.onclick = save));
+  const telegram = $("#telegram-login");
+  if (telegram) telegram.onclick = () => openTelegramLogin(telegram, save);
   if (me.local)
     $("#demo").onclick = async () => {
       save();
@@ -196,6 +200,68 @@ function login(pending) {
         modal("Ошибка", "Не удалось войти. Попробуй ещё раз.");
       }
     };
+}
+function reloadAfterTelegram() {
+  history.replaceState(null, "", "/#vote");
+  location.reload();
+}
+async function openTelegramLogin(button, save) {
+  const tab = window.open("about:blank", "_blank");
+  if (tab) tab.opener = null;
+  button.disabled = true;
+  try {
+    const { url } = await request("/api/telegram/start", {});
+    if (!dialog.open || !button.isConnected) {
+      tab?.close();
+      return;
+    }
+    save();
+    modal("Вход через Telegram",
+      '<p>Нажми Start в боте и выбери «Вернуться к голосованию».</p>' +
+      '<a class="option" data-open-bot target="_blank" rel="noopener noreferrer">' + icon("send") + 'Открыть бота</a>' +
+      '<form><p>Если Telegram открыл сайт в другом браузере, введи код от бота здесь.</p>' +
+      '<input aria-label="Код от бота" autocomplete="one-time-code" autocapitalize="characters" maxlength="10" required>' +
+      '<button class="option">Войти по коду</button><p role="status"></p></form>',
+    );
+    content.querySelector("[data-open-bot]").href = url;
+    const form = content.querySelector("form");
+    const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("mogg-telegram-login") : null;
+    if (channel) {
+      channel.onmessage = ({ data }) => {
+        if (data === "signed-in" && dialog.open && form.isConnected) reloadAfterTelegram();
+      };
+      dialog.addEventListener("close", () => channel.close(), { once: true });
+    }
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const submit = form.querySelector("button");
+      const code = form.querySelector("input").value.trim().toUpperCase();
+      const feedback = form.querySelector('[role="status"]');
+      if (!/^[0-9A-F]{10}$/.test(code)) {
+        feedback.textContent = "Введи десять символов из сообщения бота.";
+        return;
+      }
+      submit.disabled = true;
+      try {
+        await request("/api/telegram/finish", { code });
+        reloadAfterTelegram();
+      } catch (error) {
+        feedback.textContent = error.message === "410"
+          ? "Начни вход снова, чтобы получить новую ссылку."
+          : "Код не принят. Проверь сообщение бота и попробуй снова.";
+        submit.disabled = false;
+      }
+    };
+    if (tab && !tab.closed) tab.location.replace(url);
+  } catch {
+    tab?.close();
+    if (button.isConnected) {
+      const feedback = button.nextElementSibling;
+      feedback.hidden = false;
+      feedback.textContent = "Не удалось открыть Telegram. Попробуй ещё раз.";
+      button.disabled = false;
+    }
+  }
 }
 $("#account").onclick = () => {
   if (!me) return location.reload();
@@ -734,6 +800,21 @@ function choose(a, i, b) {
     }
   };
 }
+let telegramReturnFailed = false;
+const telegramReturn = /^#telegram-login=([0-9A-F]{10})$/.exec(location.hash);
+if (telegramReturn) {
+  history.replaceState(null, "", "/#vote");
+  try {
+    await request("/api/telegram/finish", { code: telegramReturn[1] });
+    if (typeof BroadcastChannel === "function") {
+      const channel = new BroadcastChannel("mogg-telegram-login");
+      channel.postMessage("signed-in");
+      channel.close();
+    }
+  } catch {
+    telegramReturnFailed = true;
+  }
+}
 try {
   [awards, me] = await Promise.all([
     request("/awards.json"),
@@ -755,7 +836,9 @@ try {
     if (dialog.open) dialog.close();
     routeBallot();
   });
-  if (failed)
+  if (telegramReturnFailed && !me.logged)
+    modal("Продолжи вход в исходной вкладке", "Вернись к вкладке, из которой начал вход, и введи код из сообщения бота.");
+  else if (failed)
     modal(
       "Не удалось войти",
       "Закрой окно и попробуй ещё раз или выбери другой способ входа.",

@@ -139,6 +139,71 @@ assert.deepEqual(
 assert.equal((await control("open", null, "closed")).status, 409);
 assert.equal((await api("logout", admin, {})).status, 200);
 assert.equal((await api("admin", admin)).status, 403);
+
+env.TELEGRAM_BOT_TOKEN = "123456:test_bot_token";
+env.TELEGRAM_BOT_USERNAME = "moggawards_test_bot";
+env.TELEGRAM_WEBHOOK_SECRET = "fixture_secret_at_least_32_characters";
+const messages = [];
+let sendFails = false;
+const oauthFetch = globalThis.fetch;
+globalThis.fetch = async (url, options) => {
+  if (!String(url).startsWith("https://api.telegram.org/")) return oauthFetch(url, options);
+  assert.equal(String(url), `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`);
+  messages.push(JSON.parse(options.body));
+  return Response.json({ ok: !sendFails }, { status: sendFails ? 500 : 200 });
+};
+const beginBot = async () => {
+  const res = await api("telegram/start", "", {});
+  assert.equal(res.status, 200);
+  const link = new URL((await res.json()).url);
+  assert.equal(link.origin, "https://t.me");
+  assert.equal(link.pathname, "/moggawards_test_bot");
+  assert.match(res.headers.get("set-cookie"), /HttpOnly; SameSite=Lax; Max-Age=600; Secure/);
+  return { cookie: res.headers.get("set-cookie").split(";")[0], challenge: link.searchParams.get("start") };
+};
+const webhook = (challenge, id, type = "private", secret = env.TELEGRAM_WEBHOOK_SECRET) =>
+  worker.fetch(new Request(origin + "/api/telegram/webhook", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": secret },
+    body: JSON.stringify({ message: { from: { id }, chat: { id, type }, text: "/start " + challenge } }),
+  }), env);
+const finishBot = (flow, code) => api("telegram/finish", flow.cookie, { code });
+const messageCode = () => new URL(messages.at(-1).reply_markup.inline_keyboard[0][0].url).hash.split("=")[1];
+const sessionCookie = (res) => res.headers.getSetCookie().find((c) => c.startsWith("__Host-session=")).split(";")[0];
+assert.equal((await me("")).telegramBot, true);
+const flow = await beginBot();
+assert.match(flow.challenge, /^[A-Za-z0-9_-]{43}$/);
+assert.equal((await webhook(flow.challenge, 101, "private", "bad-secret")).status, 403);
+assert.equal((await webhook(flow.challenge, 101, "group")).status, 200);
+assert.equal(messages.length, 0);
+assert.equal((await finishBot(flow, "ABCDEF1234")).status, 403);
+sendFails = true;
+assert.equal((await webhook(flow.challenge, 101)).status, 502);
+const codeFromRetry = messageCode();
+sendFails = false;
+assert.equal((await webhook(flow.challenge, 101)).status, 200);
+const botCode = messageCode();
+assert.equal(botCode, codeFromRetry);
+assert.match(botCode, /^[0-9A-F]{10}$/);
+assert.equal(messages.at(-1).chat_id, 101);
+assert.equal((await webhook(flow.challenge, 102)).status, 200);
+assert.equal(messages.at(-1).reply_markup.inline_keyboard[0][0].url, origin + "/#vote");
+assert.equal((await api("telegram/finish", "", { code: botCode })).status, 410);
+assert.equal((await finishBot(await beginBot(), botCode)).status, 403);
+const confirmations = await Promise.all([finishBot(flow, botCode), finishBot(flow, botCode)]);
+assert.equal(confirmations.filter((res) => res.status === 200).length, 1);
+const telegramGuest = sessionCookie(confirmations.find((res) => res.ok));
+assert.equal((await me(telegramGuest)).admin, false);
+assert.equal((await me(telegramGuest)).invited, true);
+assert.equal((await me(telegramGuest)).votes.party, "rezida");
+assert.equal((await finishBot(flow, botCode)).status, 410);
+const adminFlow = await beginBot();
+assert.equal((await webhook(adminFlow.challenge, 42424242)).status, 200);
+assert.equal((await me(sessionCookie(await finishBot(adminFlow, messageCode())))).admin, true);
+const expired = await beginBot();
+db.prepare("UPDATE telegram_logins SET expires=unixepoch()-1").run();
+assert.equal((await webhook(expired.challenge, 101)).status, 200);
+assert.equal((await finishBot(expired, "ABCDEF1234")).status, 410);
 console.log(
-  "OK: signed provider fixtures, role isolation, nonce, invitations, phases, privacy, tie, publication, logout",
+  "OK: signed provider fixtures, Telegram bot, role isolation, nonce, invitations, phases, privacy, tie, publication, logout",
 );

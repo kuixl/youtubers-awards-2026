@@ -8,3 +8,6 @@ CREATE TABLE IF NOT EXISTS organizer_owners (session_id TEXT PRIMARY KEY REFEREN
 CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, voter TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS limits (bucket TEXT NOT NULL, minute INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(bucket,minute));
 CREATE INDEX IF NOT EXISTS limits_minute ON limits(minute);
+CREATE TABLE IF NOT EXISTS telegram_logins (challenge TEXT PRIMARY KEY, browser TEXT UNIQUE NOT NULL, expires INTEGER NOT NULL, telegram_id TEXT, code TEXT, attempts INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS telegram_logins_expires ON telegram_logins(expires);
+CREATE TABLE IF NOT EXISTS telegram_voters (telegram_id TEXT PRIMARY KEY, voter TEXT UNIQUE NOT NULL);

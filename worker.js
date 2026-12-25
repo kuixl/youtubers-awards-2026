@@ -25,6 +25,34 @@ const hash = async (str) =>
       await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)),
     ),
   );
+const telegramLoginAge = 600;
+const telegramCode = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(5)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("").toUpperCase();
+export function telegramBotConfigured(env) {
+  return /^\d+:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_BOT_TOKEN || "") &&
+    /^[A-Za-z0-9_]{5,32}$/.test(env.TELEGRAM_BOT_USERNAME || "") &&
+    /^[A-Za-z0-9_-]{32,256}$/.test(env.TELEGRAM_WEBHOOK_SECRET || "");
+}
+async function telegramReply(env, chatId, text, buttons) {
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        reply_markup: { inline_keyboard: buttons },
+      }),
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    });
+    return response.ok && (await response.json()).ok === true;
+  } catch {
+    return false;
+  }
+}
 async function handle(req, env) {
   const url = new URL(req.url),
     { origin, pathname: path, searchParams: q } = url;
@@ -77,7 +105,14 @@ async function handle(req, env) {
   const ip = req.headers.get("CF-Connecting-IP");
   const adminId = String(env.ADMIN_TELEGRAM_ID || "");
   const adminVoter = /^\d+$/.test(adminId) ? await hash("telegram-admin:" + adminId) : null;
-  async function login(voter, admin = false) {
+  const botReady = Boolean(local || env.SITE_ORIGIN) && telegramBotConfigured(env);
+  async function telegramVoter(telegramId, oidcSubject) {
+    const account = await hash("telegram-id:" + telegramId);
+    const voter = await hash(oidcSubject ? "telegram:" + oidcSubject : "telegram-bot:" + telegramId);
+    await db("INSERT OR IGNORE INTO telegram_voters VALUES (?,?)", account, voter).run();
+    return await db("SELECT voter FROM telegram_voters WHERE telegram_id=?", account).first("voter");
+  }
+  async function createSession(voter, admin = false) {
     const id = random();
     await env.DB.batch([
       env.DB.prepare("DELETE FROM sessions WHERE expires <= unixepoch()"),
@@ -85,16 +120,45 @@ async function handle(req, env) {
       db(
         "INSERT INTO sessions VALUES (?,?,unixepoch()+604800)",
         await hash(id),
-        await hash(voter),
+        voter,
       ),
       ...(admin
         ? [db("INSERT INTO organizer_owners(session_id,owner) VALUES(?,?)", await hash(id), adminVoter)]
         : []),
     ]);
     cookie("session", id, 604800);
-    return voter === "preview" ? json({ ok: true }) : redirect("/#vote");
   }
   const post = req.method === "POST";
+  if (path === "/api/telegram/webhook") {
+    if (!botReady) return fail(404);
+    if (!post) return fail(405);
+    if (req.headers.get("x-telegram-bot-api-secret-token") !== env.TELEGRAM_WEBHOOK_SECRET) return fail(403);
+    if (Number(req.headers.get("content-length")) > 16384) return fail(413);
+    const update = await req.json().catch(() => null);
+    const message = update?.message;
+    const sender = message?.from;
+    if (message?.chat?.type !== "private" || sender?.is_bot ||
+        !Number.isSafeInteger(sender?.id) || sender.id <= 0 || message.chat.id !== sender.id) {
+      return json({ ok: true });
+    }
+    const start = /^\/start(?: ([A-Za-z0-9_-]{43}))?$/.exec(message.text || "");
+    if (!start) return json({ ok: true });
+    const code = start[1] && await db(
+      "UPDATE telegram_logins SET telegram_id=COALESCE(telegram_id, ?), code=COALESCE(code, ?) " +
+      "WHERE challenge=? AND expires>unixepoch() AND (telegram_id IS NULL OR telegram_id=?) RETURNING code",
+      String(sender.id), telegramCode(), await hash(start[1]), String(sender.id),
+    ).first("code");
+    const sent = code
+      ? await telegramReply(env, sender.id,
+        `Вход в Mogg Awards. Если ты начал вход на сайте, вернись к голосованию. Если открылся другой браузер, введи этот код в исходной вкладке: ${code}. Код действует до 10 минут.`,
+        [[{ text: "Вернуться к голосованию", url: `${origin}/#telegram-login=${code}` }]],
+      )
+      : await telegramReply(env, sender.id,
+        "Начни вход на сайте Mogg Awards, чтобы получить новую ссылку.",
+        [[{ text: "Открыть Mogg Awards", url: `${origin}/#vote` }]],
+      );
+    return sent ? json({ ok: true }) : fail(502);
+  }
   if (
     post &&
     (req.headers.get("origin") !== origin ||
@@ -102,11 +166,47 @@ async function handle(req, env) {
   )
     return fail(403);
   if (!post && req.method !== "GET") return fail(405);
-  const ready = (!local && !env.SITE_ORIGIN ? [] : Object.keys(providers)).filter(
+  if (post && path === "/api/telegram/start") {
+    if (!botReady) return fail(404);
+    if (ip && await limited("telegram-bot-start", ip, 12)) return fail(429);
+    const challenge = random(), browser = random();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM telegram_logins WHERE expires<=unixepoch()"),
+      db("DELETE FROM telegram_logins WHERE browser=?", await hash(cookies[cookieName("bot_flow")] || "")),
+      db("INSERT INTO telegram_logins (challenge,browser,expires) VALUES (?,?,unixepoch()+?)",
+        await hash(challenge), await hash(browser), telegramLoginAge),
+    ]);
+    cookie("bot_flow", browser, telegramLoginAge);
+    return json({ url: `https://t.me/${env.TELEGRAM_BOT_USERNAME}?start=${challenge}` });
+  }
+  if (post && path === "/api/telegram/finish") {
+    if (!botReady) return fail(404);
+    if (Number(req.headers.get("content-length")) > 2048) return fail(413);
+    const body = await req.json().catch(() => null);
+    if (typeof body?.code !== "string" || !/^[0-9A-F]{10}$/.test(body.code)) return fail();
+    const browser = cookies[cookieName("bot_flow")];
+    if (!browser) return fail(410);
+    const browserHash = await hash(browser);
+    const attempt = await db(
+      "UPDATE telegram_logins SET attempts=attempts+1 WHERE browser=? AND expires>unixepoch() AND attempts<8 RETURNING attempts",
+      browserHash,
+    ).first();
+    if (!attempt) return fail(410);
+    const telegramId = await db(
+      "DELETE FROM telegram_logins WHERE browser=? AND code=? AND expires>unixepoch() RETURNING telegram_id",
+      browserHash, body.code,
+    ).first("telegram_id");
+    if (!telegramId) return fail(403);
+    await createSession(await telegramVoter(telegramId), adminVoter !== null && telegramId === adminId);
+    cookie("bot_flow", "", 0);
+    return json({ ok: true });
+  }
+  const oauthReady = (!local && !env.SITE_ORIGIN ? [] : Object.keys(providers)).filter(
     (k) => env[k.toUpperCase() + "_ID"] && env[k.toUpperCase() + "_SECRET"],
   );
+  const ready = botReady && !oauthReady.includes("telegram") ? [...oauthReady, "telegram"] : oauthReady;
   const [, , action, key] = path.split("/");
-  if (!post && ready.includes(key) && path === "/api/" + action + "/" + key) {
+  if (!post && oauthReady.includes(key) && path === "/api/" + action + "/" + key) {
     if (ip && await limited("login", ip, 40)) return fail(429);
     const p = providers[key],
       client_id = env[key.toUpperCase() + "_ID"],
@@ -174,17 +274,24 @@ async function handle(req, env) {
           !payload.sub
         )
           throw Error();
-        return await login(
-          key + ":" + payload.sub,
+        const voter = key === "telegram"
+          ? await telegramVoter(String(payload.id), payload.sub)
+          : await hash(key + ":" + payload.sub);
+        await createSession(
+          voter,
           key === "telegram" && adminVoter !== null && String(payload.id) === adminId,
         );
+        return redirect("/#vote");
       } catch {
         return redirect("/?error=login#vote");
       }
     }
   }
   const demo = local && env.DEMO === "1";
-  if (post && demo && path === "/api/demo") return login("preview");
+  if (post && demo && path === "/api/demo") {
+    await createSession(await hash("preview"));
+    return json({ ok: true });
+  }
   const sid = await hash(cookies[cookieName("session")] || "");
   const voter = await db(
     "SELECT voter FROM sessions WHERE id=? AND expires>unixepoch()",
@@ -285,6 +392,7 @@ async function handle(req, env) {
     return json({
       local: demo,
       ready,
+      telegramBot: botReady,
       logged: !!voter,
       admin: isAdmin,
       invited,
