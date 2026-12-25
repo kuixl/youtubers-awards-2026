@@ -9,3 +9,5 @@ dist/
 *.rar
 *.zip
 data/
+private/
+rehearse.mjs

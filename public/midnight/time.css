@@ -1,0 +1,340 @@
+@font-face {
+  font-family: Ice;
+  src: url(/messiri-latin-600.woff2);
+  unicode-range: U+0000-03FF, U+2000-206F;
+  font-display: swap;
+}
+@font-face {
+  font-family: Ice;
+  src: url(/messiri-cyrillic-600.woff2);
+  unicode-range: U+0400-04FF;
+  font-display: swap;
+}
+@font-face {
+  font-family: Num;
+  src: url(/en.woff2);
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --blue: #b9e8ff;
+  --gold: #ffda99;
+  --chrome: linear-gradient(#fff 17%, #ddf5ff 45%, #88b6d6 66%, #e0f8ff 85%);
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  background: #020916;
+  color: white;
+  font:
+    600 18px/1.22 Ice,
+    Georgia,
+    serif;
+  overflow: hidden;
+  text-align: center;
+  isolation: isolate;
+}
+#sky,
+#snow,
+#stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#sky {
+  background: #010a18 url(lake.webp) center/100% 100% no-repeat;
+  z-index: -3;
+}
+#sky:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 45% at 50% 46%, #0b56a341, transparent),
+    linear-gradient(#03091366, transparent 20% 75%, #00071285);
+}
+#snow {
+  z-index: 2;
+}
+header {
+  position: absolute;
+  top: 3.6vh;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 4;
+}
+#brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: clamp(17px, 1.8vw, 42px);
+  letter-spacing: 0.015em;
+  text-shadow: 0 2px 6px #000;
+}
+#brand span {
+  color: var(--blue);
+}
+.tools {
+  display: flex;
+  gap: 0.45em;
+}
+button,
+a {
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border: none;
+  text-decoration: none;
+  padding: 0;
+  touch-action: manipulation;
+  transition:
+    color 0.18s,
+    transform 0.18s,
+    opacity 0.18s;
+}
+header :is(a, button) {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 3.8vw, 72px);
+  aspect-ratio: 1;
+  color: #dbf3ff;
+}
+header svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 55%;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+button:active,
+a:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  button:hover,
+  a:hover {
+    color: #fff;
+    filter: drop-shadow(0 0 9px #66cfff);
+  }
+}
+h1,
+h2,
+p {
+  margin: 0;
+  font: inherit;
+}
+#waiting {
+  position: absolute;
+  inset: 0 0 9%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.emblem {
+  width: 30vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4vw;
+  margin: 0 auto 2.8vh;
+}
+.emblem:before,
+.emblem:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, #a4dfff);
+}
+.emblem:after {
+  transform: scaleX(-1);
+}
+.emblem svg {
+  width: min(7vw, 10vh);
+  overflow: visible;
+  filter: drop-shadow(0 0 14px #189fff);
+  animation: shine 4s ease-in-out infinite alternate;
+}
+@keyframes shine {
+  to {
+    opacity: 0.68;
+    transform: scale(0.9);
+  }
+}
+h1 {
+  font-size: min(4.5vw, 7.8vh);
+  text-shadow: 0 0 32px #65bfff44;
+}
+#clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3vw;
+  margin: 3vh 0 4.7vh;
+}
+#clock div {
+  width: 1.56em;
+  font-size: min(10.3vw, 18vh);
+  color: var(--blue);
+  display: grid;
+  line-height: 1;
+}
+#clock b {
+  font:
+    500 1em/1.06 Num,
+    serif;
+  letter-spacing: -0.055em;
+  padding-right: 0.055em;
+  font-variant-numeric: tabular-nums;
+  background: var(--chrome);
+  background-clip: text;
+  color: transparent;
+}
+#clock small {
+  font-size: 0.162em;
+  letter-spacing: 0.08em;
+  margin-top: 0.7em;
+}
+#clock i {
+  height: 0.53vw;
+  width: 0.53vw;
+  background: #cbefff;
+  transform: translateY(-2vw) rotate(45deg);
+  box-shadow: 0 0 1vw #3ab2ff;
+}
+time {
+  font-size: min(2.1vw, 3.6vh);
+  letter-spacing: 0.035em;
+  text-shadow: 0 2px 6px #000;
+}
+time span {
+  color: var(--gold);
+  margin: 0 0.6em;
+  font-size: 0.73em;
+}
+footer {
+  position: absolute;
+  bottom: 7vh;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.cta {
+  background: url(/gem.svg) center/100% 100% no-repeat;
+  min-height: 50px;
+  width: min(34vw, 41vh);
+  height: min(7.29vw, 8.8vh);
+  min-width: 245px;
+  font-size: clamp(17px, min(1.68vw, 2.95vh), 48px);
+  text-shadow: 0 1px 5px #000;
+  filter: drop-shadow(0 0 13px #55beff55);
+}
+#notice {
+  position: absolute;
+  bottom: 1.2vh;
+  left: 10%;
+  width: 80%;
+  color: #e1f4ff;
+  text-shadow: 0 2px 3px black;
+  font: 500 clamp(12px, 1vw, 22px) system-ui;
+  z-index: 5;
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  #sky {
+    background-size: auto 100%;
+  }
+  #sky:after {
+    background:
+      radial-gradient(ellipse at 50% 45%, #1367aa44, transparent 60%),
+      url(/edges.webp) center 65%/100% auto no-repeat;
+    mix-blend-mode: screen;
+  }
+  header {
+    top: 2vh;
+    left: 2%;
+    right: 2%;
+  }
+  #brand {
+    font-size: clamp(14px, 3.9vw, 22px);
+  }
+  .emblem {
+    width: 60vw;
+    gap: 4vw;
+  }
+  .emblem svg {
+    width: 16vw;
+  }
+  h1 {
+    font-size: 7.8vw;
+  }
+  #clock {
+    gap: 2vw;
+    margin: 4vh 0 5vh;
+  }
+  #clock div {
+    font-size: 13vw;
+  }
+  #clock small {
+    font-size: 0.27em;
+    letter-spacing: 0;
+  }
+  #clock i {
+    width: 1vw;
+    height: 1vw;
+    transform: translateY(-3vw) rotate(45deg);
+  }
+  time {
+    font-size: 4.7vw;
+  }
+  .cta {
+    width: min(75vw, 360px);
+    height: min(16vw, 77px);
+    font-size: min(5vw, 24px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  header {
+    top: 1vh;
+  }
+  .cta {
+    min-width: 196px;
+    min-height: 40px;
+    font-size: 15px;
+  }
+  footer {
+    bottom: 4vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:after,
+  *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[hidden] {
+  display: none !important;
+}
