@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { generateKeyPair, exportJWK, SignJWT } from "jose";
 import worker from "./worker.js";
 
@@ -145,6 +146,18 @@ assert.equal((await api("admin", matchedGoogle)).status, 403);
 env.TELEGRAM_RESULTS_IDS = "102,103";
 assert.equal((await me(guest)).canViewResults, false);
 assert.equal((await api("admin", guest)).status, 403);
+const retiredPairVoter = await signIn("telegram", 105);
+const voterSession = createHash("sha256").update(retiredPairVoter.split("=")[1]).digest("base64url");
+const retiredVoter = db.prepare("SELECT voter FROM sessions WHERE id=?").get(voterSession).voter;
+db.prepare("INSERT INTO votes VALUES (?,?,?)").run(retiredVoter, "pair", "lesha");
+assert.equal((await me(retiredPairVoter)).votes.pair, undefined);
+const beforeReplacementVote = await (await api("admin", admin)).json();
+assert.equal(beforeReplacementVote.participants, 2);
+assert(!beforeReplacementVote.totals.some(({ category }) => category === "pair"));
+assert.equal(db.prepare("SELECT choice FROM votes WHERE voter=? AND category='pair'").get(retiredVoter).choice, "lesha");
+assert.equal((await api("vote", retiredPairVoter, { category: "pair", choice: "lesha" })).status, 400);
+assert.equal((await api("vote", retiredPairVoter, { category: "pair", choice: "lesha-vladik" })).status, 200);
+assert.equal((await me(retiredPairVoter)).votes.pair, "lesha-vladik");
 assert.deepEqual((await me("")).totals, []);
 const again = await signIn("telegram", 101);
 assert.equal((await me(again)).votes.party, "rezida");
@@ -251,5 +264,5 @@ assert.equal((await control("open", null, "closed")).status, 409);
 assert.equal((await api("logout", admin, {})).status, 200);
 assert.equal((await api("admin", admin)).status, 403);
 console.log(
-  "OK: Telegram-only voting, first vote after bot login, role isolation, phases, privacy, tie, publication, logout",
+  "OK: Telegram-only voting, retired nominee votes, role isolation, phases, privacy, tie, publication, logout",
 );

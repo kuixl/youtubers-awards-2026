@@ -1,6 +1,12 @@
 import { createRemoteJWKSet, jwtVerify, base64url } from "jose";
 import awards from "./public/awards.json" with { type: "json" };
 
+const activeChoices = JSON.stringify(
+  awards.flatMap((award) => award.items.map((item) => [award.id, item.id])),
+);
+const activeVote = "(category,choice) IN (" +
+  "SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]') FROM json_each(?))";
+
 const providers = {
   google: {
     issuer: "https://accounts.google.com",
@@ -418,12 +424,13 @@ async function handle(req, env) {
       await env.DB.prepare("SELECT category FROM published").all()
     ).results.map((r) => r.category);
     const totals = (
-      await env.DB.prepare(
-        "SELECT category,choice,count(*) AS n FROM votes " +
+      await db(
+        "SELECT category,choice,count(*) AS n FROM votes WHERE " + activeVote +
           (adminPath
             ? ""
-            : "WHERE category IN (SELECT category FROM published)") +
+            : " AND category IN (SELECT category FROM published)") +
           " GROUP BY category,choice",
+        activeChoices,
       ).all()
     ).results;
     if (adminPath)
@@ -432,15 +439,16 @@ async function handle(req, env) {
         totals,
         published,
         canManage: isAdmin,
-        participants: await env.DB.prepare(
-          "SELECT COUNT(DISTINCT voter) AS n FROM votes",
+        participants: await db(
+          "SELECT COUNT(DISTINCT voter) AS n FROM votes WHERE " + activeVote,
+          activeChoices,
         ).first("n"),
       });
     const rows = voter
       ? (
           await db(
-            "SELECT category,choice FROM votes WHERE voter=?",
-            voter,
+            "SELECT category,choice FROM votes WHERE voter=? AND " + activeVote,
+            voter, activeChoices,
           ).all()
         ).results
       : [];

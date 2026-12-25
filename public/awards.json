@@ -89,10 +89,10 @@
         "official": true
       },
       {
-        "id": "lesha",
-        "name": "Лёша и Дарина",
-        "studio": "duos",
-        "panel": 0
+        "id": "lesha-vladik",
+        "name": "Лёша и Владик",
+        "photo": "/album/pair-lesha-vladik.webp",
+        "official": true
       },
       {
         "id": "andrey",
