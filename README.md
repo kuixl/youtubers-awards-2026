@@ -40,3 +40,10 @@ Node.js 24: `npm ci`, `npm run db`, `npm run dev`. Локальный адрес
     }
 
 Через «Мои голоса» → «Панель организатора» выдай по одному приглашению участникам. Там же видны лидеры, количество голосов и CSV до публикации. Участники видят только свой выбор до объявления результатов.
+## Вход на moggawards.duckdns.org
+
+В BotFather → Web Login укажи https://moggawards.duckdns.org и https://moggawards.duckdns.org/api/callback/telegram. В Google Auth Platform создай OAuth-клиент типа Web application и добавь https://moggawards.duckdns.org/api/callback/google в Authorized redirect URIs. Если приложение в режиме Testing, добавь участников в Test users.
+
+В приватном .env на сервере задай SITE_ORIGIN=https://moggawards.duckdns.org, ADMIN_TELEGRAM_ID и пары TELEGRAM_ID/TELEGRAM_SECRET и GOOGLE_ID/GOOGLE_SECRET. Для Telegram бери данные Web Login. Удали ALLOW_MISSING_TELEGRAM=1 после настройки. Перезапусти API через node --env-file=.env server.mjs. После запуска проверь /api/me. В поле ready должны быть telegram и google. Вход через Google не даёт прав организатора.
+
+В public/audio лежат 24-секундные фрагменты. Для полных треков распакуй переданный организатором архив в public/ с заменой файлов audio/*.mp3. Сохрани их при следующих обновлениях.

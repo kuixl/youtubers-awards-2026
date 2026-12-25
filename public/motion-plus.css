@@ -154,3 +154,22 @@ html.still .hero .scene .portraits{transform:none}
   min-height: 24px;
   flex-shrink: 0;
 }
+/* Native disclosure keeps keyboard navigation and the one-open-answer group. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    html:not(.still) #faq details::details-content {
+      interpolate-size: allow-keywords;
+      height: 0;
+      opacity: 0;
+      overflow: clip;
+      transition: height 260ms cubic-bezier(.23,1,.32,1), opacity 180ms ease-out,
+        content-visibility 260ms allow-discrete;
+    }
+    html:not(.still) #faq details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+}
+#vote-zavoz .art.official, #vote-zavoz .art.studio { aspect-ratio: 1; }
+#vote-zavoz .art.duet img { min-width: 0; }

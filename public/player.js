@@ -50,6 +50,11 @@ class LocalTrack extends HTMLElement {
       };
       audio.ontimeupdate = audio.onloadedmetadata = sync;
       audio.onplay = audio.onpause = label;
+      audio.onerror = () => {
+        status.textContent = "Не удалось загрузить трек. Попробуй ещё раз.";
+        this.release();
+        label();
+      };
       label();
       this.abort = new AbortController();
       const signal = this.abort.signal;
@@ -64,8 +69,8 @@ class LocalTrack extends HTMLElement {
           if (!this.url) {
             button.disabled = true;
             button.textContent = "Загрузка…";
-            const response = await fetch(this.source, { signal });
-            if (!response.ok) throw Error();
+            const response = await fetch(this.source, { signal, cache: "no-cache" });
+            if (!response.ok || response.headers.get("content-type")?.includes("text/html")) throw Error();
             const blob = await response.blob();
             if (signal.aborted) return;
             this.url = URL.createObjectURL(blob);
@@ -162,9 +167,10 @@ class LocalTrack extends HTMLElement {
 customElements.define("local-track", LocalTrack);
 
 export function attachPlayer(tile, a, i) {
-  if (a.id !== "track" && !(a.id === "meme" && ["double","yasmi"].includes(i.id))) return;
+  const track = a.id === "zavoz" && i.id === "andrey-easter" ? "double" : i.id;
+  if (a.id !== "track" && !i.audio) return;
   const player = document.createElement("local-track");
-  player.dataset.track = i.id;
+  player.dataset.track = track;
   player.titleText = i.name;
   player.innerHTML = `
     <input hidden type="file" accept="audio/*">
@@ -175,7 +181,7 @@ export function attachPlayer(tile, a, i) {
     .querySelector("button")
     .setAttribute("aria-label", "Выбрать аудио для «" + i.name + "»");
   player.querySelector("audio").setAttribute("aria-label", i.name);
-  if (i.audio === "/audio/" + i.id + ".mp3" && /^[a-z]+$/.test(i.id)) {
+  if (i.audio === "/audio/" + track + ".mp3" && /^[a-z]+$/.test(track)) {
     player.source = i.audio;
     player.querySelector("input").remove();
     player.querySelector("audio").preload = "metadata";

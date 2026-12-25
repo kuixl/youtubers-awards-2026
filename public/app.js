@@ -150,7 +150,7 @@ $("#menu").onclick = () => {
     .forEach((a) => (a.onclick = () => dialog.close()));
 };
 function login(pending) {
-  const links = ["telegram", "google"].filter(k => k === "telegram" || me.ready.includes(k))
+  const links = ["telegram", "google"]
     .map((k) => {
       const name = k === "google" ? "Google (Gmail)" : "Telegram";
       return me.ready.includes(k)
@@ -170,7 +170,9 @@ function login(pending) {
   modal(
     "Вход",
     "<p>" +
-      (pending
+      (!me.ready.length && !me.local
+        ? "Вход пока не подключён. Можно посмотреть номинации и вернуться позже."
+        : pending
         ? "Войди, чтобы подтвердить свой голос."
         : "Войди, чтобы голосовать и видеть свой выбор.") +
       "</p>" +
@@ -417,8 +419,9 @@ function portrait(art, i) {
 }
 function ballotProgress(a) {
   const progress = vote.querySelector(".ballot-progress");
+  const position = awards.indexOf(a) + 1;
   const done = awards.filter((x) => me.votes[x.id]).length;
-  progress.setAttribute("aria-label", `Пройдено номинаций: ${done} из ${awards.length}`);
+  progress.setAttribute("aria-label", `Номинация ${position} из ${awards.length}. Голосов: ${done}`);
   progress.replaceChildren();
   awards.forEach((x) => {
     const dot = document.createElement("i");
@@ -428,7 +431,7 @@ function ballotProgress(a) {
     progress.append(dot);
   });
   const count = document.createElement("span");
-  count.textContent = `${done} / ${awards.length}`;
+  count.textContent = `${position} / ${awards.length}`;
   progress.append(count);
 }
 function updateSelection(a) {
@@ -545,8 +548,11 @@ function renderCategory(s, a) {
       preview.className = "option view-video";
       preview.type = "button";
       preview.innerHTML = icon("play") + (video ? "Смотреть видео" : "Видео скоро");
+      if (a.id === "hair" && i.id === "kirill") {
+        preview.innerHTML = icon("play") + "Кружок со стрижкой";
+      }
       preview.disabled = !video;
-      preview.setAttribute("aria-label", "Смотреть видео · " + i.name);
+      preview.setAttribute("aria-label", preview.textContent + " · " + i.name);
       preview.onclick = () => {
         modal(
           i.name,
