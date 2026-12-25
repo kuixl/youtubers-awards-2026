@@ -358,7 +358,20 @@ async function handle(req, env) {
       sid, adminVoter,
     ).first());
   const adminPath = path === "/api/admin";
-  if (adminPath && !isAdmin) return fail(403);
+  if (adminPath && post && !isAdmin) return fail(403);
+  let canViewResults = isAdmin;
+  if (!canViewResults && voter && !post && (adminPath || path === "/api/me")) {
+    const ids = String(env.TELEGRAM_RESULTS_IDS || "").split(",")
+      .map((id) => id.trim()).filter((id) => /^[1-9]\d*$/.test(id));
+    if (ids.length) {
+      const account = await db("SELECT telegram_id FROM telegram_voters WHERE voter=?", voter).first("telegram_id");
+      if (account) {
+        const allowed = await Promise.all(ids.map((id) => hash("telegram-id:" + id)));
+        canViewResults = allowed.includes(account);
+      }
+    }
+  }
+  if (adminPath && !canViewResults) return fail(403);
   if (post && path === "/api/logout") {
     await db("DELETE FROM sessions WHERE id=?", sid).run();
     cookie("session", "", 0);
@@ -430,6 +443,7 @@ async function handle(req, env) {
         phase,
         totals,
         published,
+        canManage: isAdmin,
         invites: requireInvite,
         participants: await env.DB.prepare(
           "SELECT COUNT(DISTINCT voter) AS n FROM votes",
@@ -449,6 +463,7 @@ async function handle(req, env) {
       telegramBot: botReady,
       logged: !!voter,
       admin: isAdmin,
+      canViewResults,
       invited,
       phase,
       published,

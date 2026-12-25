@@ -3,7 +3,7 @@ const dialog = $("dialog"),
   content = $("#content"),
   vote = $("#vote");
 let me, awards, timer;
-import { icon, motion, adminPanel, entrance } from "./event.js";
+import { icon, motion, adminPanel, entrance } from "./event.js?v=results-panel";
 import { mountTrophies, setTrophyArt } from "./trophy.js";
 import { attachPlayer } from "./player.js";
 import { memories, album } from "./memories.js";
@@ -333,15 +333,16 @@ $("#account").onclick = () => {
     invite.onclick = () => redeem();
     signout.before(invite);
   }
-  if (me.admin) {
+  if (me.canViewResults || me.admin) {
     signout.insertAdjacentHTML(
       "beforebegin",
       '<button class="option" id="manage">' +
         icon("shield-check") +
-        "Панель организатора</button>",
+        (me.admin ? "Панель организатора" : "Результаты голосования") +
+        "</button>",
     );
     $("#manage").onclick = () =>
-      adminPanel({ modal, request, awards, content, dialog });
+      adminPanel({ modal, request, awards, content, dialog, organizer: me.admin });
   }
   signout.onclick = async () => {
     try {

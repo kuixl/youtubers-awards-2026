@@ -110,18 +110,19 @@ const states = {
 };
 export async function adminPanel(ctx) {
   const { modal, request, awards, content, dialog } = ctx;
-  modal("Панель организатора", "<p>Получаем данные…</p>");
+  modal(ctx.organizer ? "Панель организатора" : "Результаты голосования", "<p>Получаем данные…</p>");
   dialog.classList.add("admin");
+  const loading = content.firstElementChild;
   let state;
   try {
     state = await request("/api/admin");
   } catch {
-    content.textContent =
-      "Не удалось загрузить панель. Проверь вход через Telegram.";
+    if (dialog.open && content.firstElementChild === loading)
+      content.textContent = "Не удалось загрузить панель. Проверь вход через Telegram.";
     return;
   }
-  if (!dialog.open || !dialog.classList.contains("admin")) return;
-  const { participants, phase, published, totals } = state;
+  if (!dialog.open || content.firstElementChild !== loading) return;
+  const { participants, phase, published, totals, canManage } = state;
   content.replaceChildren();
   function node(tag, text, cls, parent = content) {
     const el = document.createElement(tag);
@@ -147,11 +148,13 @@ export async function adminPanel(ctx) {
       awards.length,
   );
   const controls = node("div", "", "tools");
-  const show = node("a", "Экран вручения", "showlink");
-  show.href = "/show";
-  show.target = "_blank";
-  show.rel = "noopener";
-  show.insertAdjacentHTML("afterbegin", icon("presentation"));
+  if (canManage) {
+    const show = node("a", "Экран вручения", "showlink");
+    show.href = "/show";
+    show.target = "_blank";
+    show.rel = "noopener";
+    show.insertAdjacentHTML("afterbegin", icon("presentation"));
+  }
   button(controls, "Обновить", "refresh-cw", () => adminPanel(ctx));
   const rows = [["Номинация", "Вариант", "Голоса", "Всего", "Доля, %"]];
   button(controls, "Скачать CSV", "download", () => {
@@ -199,7 +202,7 @@ export async function adminPanel(ctx) {
     });
     button(content, "Отмена", "x", () => adminPanel(ctx));
   }
-  if (!published.length) {
+  if (canManage && !published.length) {
     const open = phase === "open";
     button(
       controls,
@@ -213,6 +216,7 @@ export async function adminPanel(ctx) {
     );
   }
   if (
+    canManage &&
     phase === "closed" &&
     awards.length > 1 &&
     published.length < awards.length
@@ -220,7 +224,7 @@ export async function adminPanel(ctx) {
     button(controls, "Объявить всех", "trophy", () =>
       confirmAction("Объявить всех?", "publish", "*"),
     );
-  if (state.invites)
+  if (canManage && state.invites)
     button(controls, "Создать приглашение", "ticket", async (e) => {
       const b = e.currentTarget;
       b.disabled = true;
@@ -254,7 +258,7 @@ export async function adminPanel(ctx) {
       bar.value = n;
     }
     if (published.includes(a.id)) node("p", "Итоги опубликованы", null, block);
-    else if (phase === "closed")
+    else if (canManage && phase === "closed")
       button(block, "Объявить результат", "eye", () =>
         confirmAction("Объявить «" + a.title + "»?", "publish", a.id),
       );

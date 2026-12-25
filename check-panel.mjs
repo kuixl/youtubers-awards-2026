@@ -53,7 +53,7 @@ try {
       else phase = command;
     }
     return r.fulfill({
-      json: { participants: 5, phase, totals, published, invites: false },
+      json: { participants: 5, phase, totals, published, canManage: true, invites: false },
     });
   });
   await p.reload();

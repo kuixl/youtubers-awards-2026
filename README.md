@@ -44,6 +44,8 @@ Node.js 24: `npm ci`, `npm run db`, `npm run dev`. Локальный адрес
 
 Для входа через бота задай в закрытом `/etc/moggawards/production.env` три значения. `TELEGRAM_BOT_TOKEN` берётся в BotFather, `TELEGRAM_BOT_USERNAME` задаётся без `@`, `TELEGRAM_WEBHOOK_SECRET` — отдельно сгенерированная случайная строка из 32–256 символов `A–Z`, `a–z`, `0–9`, `_`, `-`. `ADMIN_TELEGRAM_ID` остаётся числовым ID аккаунта организатора.
 
+`TELEGRAM_RESULTS_IDS` содержит через запятую числовые ID аккаунтов с доступом к полным результатам. После входа через Telegram в разделе «Мои голоса» они могут открыть результаты, посмотреть голоса и скачать CSV. Управление голосованием, публикация и выдача приглашений доступны аккаунту из `ADMIN_TELEGRAM_ID`.
+
 После запуска API зарегистрируй через Bot API `setWebhook` с URL `https://moggawards.duckdns.org/api/telegram/webhook`, своим `secret_token` и `allowed_updates: ["message"]`. `/api/me` показывает `telegramBot: true`, когда параметры доступны серверу. Кнопка «Подтвердить вход» в боте разрешает вход в исходной вкладке, даже если Telegram открыл ссылку в другом браузере. Можно также ввести код из сообщения. Ссылка входа действует 10 минут.
 
 Для прежнего Telegram Web Login используются `TELEGRAM_ID`, `TELEGRAM_SECRET` и callback `https://moggawards.duckdns.org/api/callback/telegram`. Для Google создай OAuth-клиент типа Web application, добавь `https://moggawards.duckdns.org/api/callback/google` и задай `GOOGLE_ID` и `GOOGLE_SECRET`. Если приложение Google в режиме Testing, добавь участников в Test users.

@@ -120,6 +120,31 @@ assert.equal((await pick(guest, "kostya")).status, 200);
 assert.equal((await pick(guest, "rezida")).status, 200);
 assert.equal((await pick(admin, "kostya")).status, 200);
 assert.equal((await (await api("admin", admin)).json()).participants, 2);
+assert.equal((await (await api("admin", admin)).json()).canManage, true);
+const viewerTwo = await signIn("telegram", 102);
+const viewerThree = await signIn("telegram", 103);
+const matchedGoogle = await signIn("google", 102);
+env.TELEGRAM_RESULTS_IDS = "101, 102, 103";
+for (const viewer of [guest, viewerTwo, viewerThree]) {
+  const profile = await me(viewer);
+  assert.equal(profile.canViewResults, true);
+  assert.equal(profile.admin, false);
+  assert.deepEqual(profile.totals, []);
+  const results = await api("admin", viewer);
+  assert.equal(results.status, 200);
+  const stats = await results.json();
+  assert.equal(stats.canManage, false);
+  assert.equal(stats.participants, 2);
+  assert.deepEqual(stats.totals.map(({ n }) => n), [1, 1]);
+  for (const command of ["invite", "closed", "publish"])
+    assert.equal((await api("admin", viewer, { command, category: "party" })).status, 403);
+}
+assert.equal((await me(viewerTwo)).invited, false);
+assert.equal((await me(matchedGoogle)).canViewResults, false);
+assert.equal((await api("admin", matchedGoogle)).status, 403);
+env.TELEGRAM_RESULTS_IDS = "102,103";
+assert.equal((await me(guest)).canViewResults, false);
+assert.equal((await api("admin", guest)).status, 403);
 assert.deepEqual((await me("")).totals, []);
 const again = await signIn("telegram", 101);
 assert.equal((await me(again)).votes.party, "rezida");
@@ -223,5 +248,5 @@ db.prepare("UPDATE telegram_logins SET expires=unixepoch()-1").run();
 assert.equal((await webhook(expired.challenge, 101)).status, 200);
 assert.equal((await finishBot(expired, "ABCDEF1234")).status, 410);
 console.log(
-  "OK: signed provider fixtures, Telegram bot, role isolation, nonce, invitations, phases, privacy, tie, publication, logout",
+  "OK: signed provider fixtures, Telegram bot, three results viewers, role isolation, nonce, invitations, phases, privacy, tie, publication, logout",
 );
