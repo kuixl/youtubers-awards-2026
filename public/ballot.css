@@ -11,6 +11,11 @@
 #vote h2:focus {
   outline: none;
 }
+#vote .category-description {
+  margin: 8px auto 16px;
+  color: var(--ice);
+  font-size: clamp(18px, 2vw, 24px);
+}
 #vote .status {
   margin: 8px auto 24px;
   color: var(--silver);
@@ -532,23 +537,29 @@ dialog:has(.reel) {
 #vote-event .nominee .card small {
   margin: 0 0 8px;
 }
-#vote-event .nominee .card .pick {
+#vote-event .nominee .card .pick,
+#vote-zavoz .nominee .card .pick {
   margin-top: auto;
+}
+#vote-zavoz .nominee .card b {
+  margin-bottom: 4px;
 }
 #vote-event .nominee .view-video {
   align-self: start;
   margin-top: 4px;
 }
 @media (width > 760px) {
-  #vote #vote-event .grid {
-    --event-row-gap: clamp(30px, 4vw, 64px);
+  #vote #vote-event .grid,
+  #vote #vote-zavoz .grid:not(.winners) {
+    --media-row-gap: clamp(30px, 4vw, 64px);
     display: grid;
     grid-template-columns: repeat(calc(2 * var(--nominee-columns)), minmax(0, 1fr));
     row-gap: 0;
-    margin-bottom: calc(clamp(40px, 6vw, 80px) - var(--event-row-gap));
+    margin-bottom: calc(clamp(40px, 6vw, 80px) - var(--media-row-gap));
   }
-  #vote-event .grid > .nominee {
-    /* Share the card and video tracks across the row. */
+  #vote-event .grid > .nominee,
+  #vote-zavoz .grid:not(.winners) > .nominee {
+    /* Share the card and media tracks across each row. */
     display: grid;
     grid-template-rows: subgrid;
     grid-row: span 2;
@@ -556,7 +567,10 @@ dialog:has(.reel) {
     width: 100%;
     row-gap: 0;
     align-items: stretch;
-    padding-bottom: var(--event-row-gap);
+    padding-bottom: var(--media-row-gap);
+  }
+  #vote-zavoz .nominee > local-track {
+    justify-self: center;
   }
 }
 @media (width > 960px) {

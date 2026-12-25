@@ -481,6 +481,12 @@ function renderCategory(s, a) {
       : '<a class="option ballot-next" href="#vote">К списку номинаций' +
         icon("arrow-right") +
         "</a>");
+  if (a.description) {
+    const description = document.createElement("p");
+    description.className = "category-description";
+    description.textContent = a.description;
+    s.querySelector("h2").after(description);
+  }
   const grid = s.querySelector(".grid"),
     status = s.querySelector(".status");
   const count = (i) =>

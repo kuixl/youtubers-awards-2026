@@ -419,7 +419,7 @@
       },
       {
         "id": "lesha-lyuba",
-        "name": "Леша Люба (отправил в рехаб)",
+        "name": "Леша отправил Любу в рехаб",
         "studio": "gala",
         "panel": 0
       },
@@ -448,6 +448,51 @@
         "name": "Тикток аккаунт KevinMogg",
         "photo": "/album/kostya-official.webp",
         "official": true
+      }
+    ]
+  },
+  {
+    "id": "ascend",
+    "title": "Ascend года",
+    "description": "HOLY ASCEND!!!",
+    "crest": "sparkles",
+    "trophy": "/trophy-ascend.webp",
+    "items": [
+      {
+        "id": "kirill",
+        "name": "Кирилл",
+        "studio": "gala",
+        "panel": 1
+      },
+      {
+        "id": "andrey",
+        "name": "Андрей",
+        "photo": "/album/andrey-official.webp",
+        "official": true
+      },
+      {
+        "id": "kostya",
+        "name": "Костя стал Kevin",
+        "photo": "/album/kostya-official.webp",
+        "official": true
+      },
+      {
+        "id": "yan",
+        "name": "Янчик",
+        "photo": "/album/yan-official.webp",
+        "official": true
+      },
+      {
+        "id": "nikita",
+        "name": "Никита",
+        "photo": "/album/nikita-official.webp",
+        "official": true
+      },
+      {
+        "id": "lesha",
+        "name": "Леша",
+        "studio": "gala",
+        "panel": 0
       }
     ]
   }
