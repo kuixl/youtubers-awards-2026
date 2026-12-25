@@ -15,6 +15,12 @@ const allowMissingTelegram =
 if (!local && !allowMissingTelegram && (!telegramId || !telegramSecret)) {
   throw Error("Telegram Web Login credentials are missing");
 }
+if (!local && (telegramId || process.env.GOOGLE_ID) && !/^\d+$/.test(process.env.ADMIN_TELEGRAM_ID || "")) {
+  throw Error("Set the organizer's numeric ADMIN_TELEGRAM_ID");
+}
+if (Boolean(process.env.GOOGLE_ID) !== Boolean(process.env.GOOGLE_SECRET)) {
+  throw Error("Set both Google OAuth credentials");
+}
 process.umask(0o077);
 mkdirSync("data", { recursive: true });
 const sql = new DatabaseSync("data/awards.sqlite");

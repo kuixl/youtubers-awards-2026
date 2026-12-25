@@ -167,7 +167,8 @@
         "id": "kirill",
         "name": "Кирилл",
         "studio": "gala",
-        "panel": 1
+        "panel": 1,
+        "video": "/album/meme-kirill.mp4"
       },
       {
         "id": "andrey",
@@ -266,7 +267,8 @@
         "name": "Бади дабл",
         "note": "«Алиса, включи Бади дабл»",
         "photo": "/album/andrey-official.webp",
-        "official": true
+        "official": true,
+        "audio": "/audio/double.mp3"
       },
       {
         "id": "kirill",
@@ -279,7 +281,8 @@
         "id": "yasmi",
         "name": "Йасми",
         "note": "«Как же ахуенно Йасми затесался»",
-        "photo": "/album/cover-yasmi.webp"
+        "photo": "/album/cover-yasmi.webp",
+        "audio": "/audio/yasmi.mp3"
       },
       {
         "id": "kevin",
@@ -336,49 +339,57 @@
         "id": "double",
         "name": "Бади дабл",
         "note": "Kai Angel",
-        "photo": "/album/cover-double.webp"
+        "photo": "/album/cover-double.webp",
+        "audio": "/audio/double.mp3"
       },
       {
         "id": "market",
         "name": "market deathmatch",
         "note": "Королевский XVII",
-        "photo": "/album/cover-market.webp"
+        "photo": "/album/cover-market.webp",
+        "audio": "/audio/market.mp3"
       },
       {
         "id": "yasmi",
         "name": "У меня тоже есть",
         "note": "YASMI",
-        "photo": "/album/cover-yasmi.webp"
+        "photo": "/album/cover-yasmi.webp",
+        "audio": "/audio/yasmi.mp3"
       },
       {
         "id": "dynasty",
         "name": "Династия",
         "note": "madk1d, villian",
-        "photo": "/album/cover-dynasty.webp"
+        "photo": "/album/cover-dynasty.webp",
+        "audio": "/audio/dynasty.mp3"
       },
       {
         "id": "pixi",
         "name": "I Love Пикси",
         "note": "Диор Армани",
-        "photo": "/album/cover-pixi.webp"
+        "photo": "/album/cover-pixi.webp",
+        "audio": "/audio/pixi.mp3"
       },
       {
         "id": "after",
         "name": "After All",
         "note": "Тёмный Принц",
-        "photo": "/album/cover-after.webp"
+        "photo": "/album/cover-after.webp",
+        "audio": "/audio/after.mp3"
       },
       {
         "id": "north",
         "name": "Север",
         "note": "Cupsize",
-        "photo": "/album/cover-north.webp"
+        "photo": "/album/cover-north.webp",
+        "audio": "/audio/north.mp3"
       },
       {
         "id": "nonstop",
         "name": "Нон-стоп",
         "note": "Пошлая Молли · Эмма",
-        "photo": "/album/cover-nonstop.webp"
+        "photo": "/album/cover-nonstop.webp",
+        "audio": "/audio/nonstop.mp3"
       }
     ]
   },
@@ -390,35 +401,53 @@
     "items": [
       {
         "id": "kirill-mud",
-        "name": "Кирилл прыгнул в тину"
+        "name": "Кирилл прыгнул в тину",
+        "studio": "gala",
+        "panel": 1
       },
       {
         "id": "yan-cowboy",
-        "name": "Янчик ковбой"
+        "name": "Янчик ковбой",
+        "photo": "/album/yan-official.webp",
+        "official": true
       },
       {
         "id": "kostya-video",
-        "name": "Костя некое видео..."
+        "name": "Костя некое видео...",
+        "photo": "/album/kostya-official.webp",
+        "official": true
       },
       {
         "id": "lesha-lyuba",
-        "name": "Леша Люба (отправил в рехаб)"
+        "name": "Леша Люба (отправил в рехаб)",
+        "studio": "gala",
+        "panel": 0
       },
       {
         "id": "andrey-easter",
-        "name": "Андрей пасха БАДИ ДАБЛ"
+        "name": "Андрей пасха БАДИ ДАБЛ",
+        "photo": "/album/andrey-official.webp",
+        "official": true,
+        "audio": "/audio/double.mp3"
       },
       {
         "id": "amin-lina",
-        "name": "Амин вирт с линой"
+        "name": "Амин вирт с линой",
+        "photo": "/album/amin-official.webp",
+        "partner": "/album/lina-official.webp",
+        "official": true
       },
       {
         "id": "yan-yasenevo-dacha",
-        "name": "Янчик мертвый (ясенево + дача кости)"
+        "name": "Янчик мертвый (ясенево + дача кости)",
+        "photo": "/album/yan-official.webp",
+        "official": true
       },
       {
         "id": "kevinmogg-tiktok",
-        "name": "Тикток аккаунт KevinMogg"
+        "name": "Тикток аккаунт KevinMogg",
+        "photo": "/album/kostya-official.webp",
+        "official": true
       }
     ]
   }
