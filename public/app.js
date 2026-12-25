@@ -420,16 +420,22 @@ function portrait(art, i) {
 function ballotProgress(a) {
   const progress = vote.querySelector(".ballot-progress");
   const position = awards.indexOf(a) + 1;
-  const done = awards.filter((x) => me.votes[x.id]).length;
-  progress.setAttribute("aria-label", `Номинация ${position} из ${awards.length}. Голосов: ${done}`);
+  let label = `Номинация ${position} из ${awards.length}`;
   progress.replaceChildren();
-  awards.forEach((x) => {
-    const dot = document.createElement("i");
-    dot.setAttribute("aria-hidden", "true");
-    dot.classList.toggle("done", !!me.votes[x.id]);
-    dot.classList.toggle("current", x.id === a.id);
-    progress.append(dot);
-  });
+  if (!me.closed) {
+    let done = 0;
+    for (const award of awards) {
+      const voted = !!me.votes[award.id];
+      if (voted) done += 1;
+      const dot = document.createElement("i");
+      dot.setAttribute("aria-hidden", "true");
+      dot.classList.toggle("done", voted);
+      dot.classList.toggle("current", award === a);
+      progress.append(dot);
+    }
+    label += `. Голосов: ${done}`;
+  }
+  progress.setAttribute("aria-label", label);
   const count = document.createElement("span");
   count.textContent = `${position} / ${awards.length}`;
   progress.append(count);
@@ -469,7 +475,7 @@ function renderCategory(s, a) {
     a.title +
     '</h2><div class="ballot-navigation" role="group" aria-label="Переход между номинациями">' +
     arrow(previous, "prev", "Предыдущая номинация") +
-    (me.closed ? "" : '<div class="ballot-progress" role="status"></div>') +
+    '<div class="ballot-progress" role="status"></div>' +
     arrow(next, "next", "Следующая номинация") +
     '</div><p class="status" role="status"></p><div class="grid"></div>' +
     (next
@@ -493,6 +499,7 @@ function renderCategory(s, a) {
     me.totals.find((t) => t.category === a.id && t.choice === i.id)?.n || 0;
   let items = a.items;
   if (me.closed) {
+    ballotProgress(a);
     if (!me.published.includes(a.id)) {
       status.textContent =
         me.phase === "draft"
@@ -553,12 +560,14 @@ function renderCategory(s, a) {
       const preview = document.createElement("button");
       preview.className = "option view-video";
       preview.type = "button";
-      preview.innerHTML = icon("play") + (video ? "Смотреть видео" : "Видео скоро");
-      if (a.id === "hair" && i.id === "kirill") {
-        preview.innerHTML = icon("play") + "Кружок со стрижкой";
-      }
+      const label = a.id === "ascend"
+        ? "Смотреть ascend"
+        : a.id === "hair" && i.id === "kirill"
+          ? "Кружок со стрижкой"
+          : video ? "Смотреть видео" : "Видео скоро";
+      preview.innerHTML = icon("play") + label;
       preview.disabled = !video;
-      preview.setAttribute("aria-label", preview.textContent + " · " + i.name);
+      preview.setAttribute("aria-label", `${label} · ${i.name}`);
       preview.onclick = () => {
         modal(
           i.name,

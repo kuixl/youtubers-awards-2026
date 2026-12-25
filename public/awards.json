@@ -462,37 +462,43 @@
         "id": "kirill",
         "name": "Кирилл",
         "studio": "gala",
-        "panel": 1
+        "panel": 1,
+        "video": "/ascend-videos/kirill.mp4"
       },
       {
         "id": "andrey",
         "name": "Андрей",
         "photo": "/album/andrey-official.webp",
-        "official": true
+        "official": true,
+        "video": "/ascend-videos/andrey.mp4"
       },
       {
         "id": "kostya",
         "name": "Костя стал Kevin",
         "photo": "/album/kostya-official.webp",
-        "official": true
+        "official": true,
+        "video": "/ascend-videos/kostya.mp4"
       },
       {
         "id": "yan",
         "name": "Янчик",
         "photo": "/album/yan-official.webp",
-        "official": true
+        "official": true,
+        "video": "/ascend-videos/yan.mp4"
       },
       {
         "id": "nikita",
         "name": "Никита",
         "photo": "/album/nikita-official.webp",
-        "official": true
+        "official": true,
+        "video": "/ascend-videos/nikita.mp4"
       },
       {
         "id": "lesha",
         "name": "Леша",
         "studio": "gala",
-        "panel": 0
+        "panel": 0,
+        "video": "/ascend-videos/lesha.mp4"
       }
     ]
   }
