@@ -180,7 +180,8 @@
         "id": "nikita",
         "name": "Никита",
         "photo": "/album/nikita-official.webp",
-        "official": true
+        "official": true,
+        "video": "/album/hair-nikita.mp4"
       },
       {
         "id": "yan",
