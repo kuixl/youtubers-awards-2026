@@ -107,6 +107,9 @@ assert.equal((await me(admin)).admin, true);
 env.ADMIN_TELEGRAM_ID = "333";
 assert.equal((await api("admin", admin)).status, 403);
 env.ADMIN_TELEGRAM_ID = "42424242";
+assert.deepEqual(await (await api("admin", admin)).json(), {
+  phase: "open", participants: 0, totals: [], published: [], canManage: true,
+});
 assert.equal((await control("publish", "party")).status, 409);
 assert.equal((await control("draft")).status, 200);
 assert.equal((await pick(guest, "kostya")).status, 403);
@@ -259,7 +262,14 @@ assert.equal((await pick(newVoter, "kostya")).status, 403);
 assert.deepEqual((await me(guest)).totals, []);
 assert.equal((await control("publish", "party")).status, 200);
 assert.equal((await control("publish", "party")).status, 200);
-assert.deepEqual((await me("")).totals.map((t) => t.n), [1, 1]);
+const audience = await me("");
+assert.deepEqual(audience.published, ["party"]);
+assert.deepEqual(audience.totals.map((t) => t.n), [1, 1]);
+assert(audience.totals.every((t) => t.category === "party"));
+const privateSnapshot = await (await api("admin", admin)).json();
+assert.equal(privateSnapshot.phase, "closed");
+assert.deepEqual(privateSnapshot.published, ["party"]);
+assert(privateSnapshot.totals.some((t) => t.category === "ascend" && t.n === 1));
 assert.equal((await control("open", null, "closed")).status, 409);
 assert.equal((await api("logout", admin, {})).status, 200);
 assert.equal((await api("admin", admin)).status, 403);

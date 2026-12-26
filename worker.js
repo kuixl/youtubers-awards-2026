@@ -416,34 +416,43 @@ async function handle(req, env) {
       if (!out.meta.changes) return fail(409);
     } else return fail();
   }
-  if ((!post && path === "/api/me") || adminPath) {
+  if (adminPath) {
+    // One SQLite snapshot for the screen and CSV, even if a vote or a
+    // phase change lands while the organizer is refreshing the panel.
+    const snapshot = await db(
+      `WITH active AS (SELECT voter,category,choice FROM votes WHERE ${activeVote}),
+       tally AS (SELECT category,choice,COUNT(*) AS n FROM active GROUP BY category,choice)
+       SELECT phase, (SELECT count(DISTINCT voter) FROM active) AS participants,
+              (SELECT json_group_array(category) FROM published) AS announced,
+              (SELECT json_group_array(json_object('category',category,'choice',choice,'n',n))
+                 FROM tally) AS scores
+         FROM event WHERE id=1`,
+      activeChoices,
+    ).first();
+    return json({
+      phase: snapshot.phase,
+      totals: JSON.parse(snapshot.scores),
+      published: JSON.parse(snapshot.announced),
+      canManage: isAdmin,
+      participants: snapshot.participants,
+    });
+  }
+  if (!post && path === "/api/me") {
     const phase = await env.DB.prepare(
       "SELECT phase FROM event WHERE id=1",
     ).first("phase");
     const published = (
       await env.DB.prepare("SELECT category FROM published").all()
     ).results.map((r) => r.category);
-    const totals = (
-      await db(
-        "SELECT category,choice,count(*) AS n FROM votes WHERE " + activeVote +
-          (adminPath
-            ? ""
-            : " AND category IN (SELECT category FROM published)") +
-          " GROUP BY category,choice",
-        activeChoices,
-      ).all()
-    ).results;
-    if (adminPath)
-      return json({
-        phase,
-        totals,
-        published,
-        canManage: isAdmin,
-        participants: await db(
-          "SELECT COUNT(DISTINCT voter) AS n FROM votes WHERE " + activeVote,
-          activeChoices,
-        ).first("n"),
-      });
+    // Most visits are during voting. Do not aggregate all ballots for a guest
+    // or accidentally include a category announced after the list was read.
+    const totals = published.length
+      ? (await db(
+          "SELECT category,choice,count(*) AS n FROM votes WHERE " + activeVote +
+            " AND category IN (SELECT value FROM json_each(?)) GROUP BY category,choice",
+          activeChoices, JSON.stringify(published),
+        ).all()).results
+      : [];
     const rows = voter
       ? (
           await db(
