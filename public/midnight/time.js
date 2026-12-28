@@ -82,6 +82,14 @@ function tick() {
   }
   if (!n) {
     $("h1").textContent = "Время церемонии";
+    if (synced && !document.body.hasAttribute("data-test") && !$("#watch-film")) {
+      const film = document.createElement("a");
+      film.id = "watch-film";
+      film.className = "cta";
+      film.href = "/film.html";
+      film.textContent = "Смотреть фильм МОГГ";
+      $("#actions").append(film);
+    }
     window.dispatchEvent(new Event("midnight"));
     return;
   }

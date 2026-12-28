@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Держи на звезду · МОГГ 2026</title>
+  <link rel="icon" href="/avatar.png">
+  <link rel="stylesheet" href="/midnight/time.css">
+  <link rel="stylesheet" href="/film/player.css">
+  <script type="module" src="/film/player.js"></script>
+</head>
+<body>
+  <div id="sky" aria-hidden="true"></div>
+  <header>
+    <a href="/results.html" aria-label="Вернуться к итогам" title="Вернуться к итогам"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+    <div id="brand">Youtubers <span>Awards</span> 2026</div>
+  </header>
+  <main>
+    <section>
+      <div class="emblem" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <defs><linearGradient id="ice" x2="0.3" y2="1"><stop stop-color="white"/><stop offset=".52" stop-color="#4099ed"/><stop offset="1" stop-color="#e7faff"/></linearGradient></defs>
+          <path fill="url(#ice)" stroke="#b4e4ff" stroke-width=".7" d="M50 1 60 37 82 18 65 42 99 50 65 58 82 82 60 63 50 99 40 63 18 82 35 58 1 50 35 42 18 18 40 37Z"/>
+          <path fill="white" d="M50 1 50 50 40 37ZM99 50H50L65 42ZM50 99V50L60 63ZM1 50H50L35 58Z"/>
+        </svg>
+      </div>
+      <p class="meta">Фильм МОГГ <span>✦</span> 3 мин 46 с</p>
+      <h1>Держи на звезду</h1>
+      <p id="status" role="status">Открой личную ссылку или выбери файл доступа .mogg</p>
+      <input type="file" id="ticket" accept=".mogg" hidden>
+      <progress max="1" value="0" aria-label="Загрузка фильма" hidden></progress>
+      <button class="cta" type="button" id="watch" hidden>Выбрать файл доступа</button>
+      <noscript>Для просмотра включи JavaScript.</noscript>
+    </section>
+    <video controls playsinline aria-label="Держи на звезду" hidden></video>
+  </main>
+</body>
+</html>
