@@ -37,7 +37,7 @@ async function unlock(ticket) {
   status.textContent = "Открываем фильм…";
   try {
     const buffers = await openFilm(ticket, async name => {
-      const response = await fetch(new URL(name, import.meta.url), { credentials: "omit" });
+      const response = await fetch(new URL(name + "?v=26", import.meta.url), { credentials: "omit" });
       if (!response.ok) throw new Error("load");
       return response.arrayBuffer();
     }, fraction => {
