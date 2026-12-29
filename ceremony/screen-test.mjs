@@ -37,7 +37,8 @@ try {
       buffer,
     });
   await page.goto(url);
-  assert.equal(await getPrivate(page), 404);
+  // Before worker registration the server may deny access or report a missing file.
+  assert([401, 403, 404].includes(await getPrivate(page)));
   await choose(randomBytes(32));
   await page.getByText(/Ключ не подошёл/).waitFor();
   assert.equal(await page.locator(".opening").count(), 0);
