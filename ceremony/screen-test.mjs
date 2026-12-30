@@ -42,7 +42,26 @@ try {
   await choose(randomBytes(32));
   await page.getByText(/Ключ не подошёл/).waitFor();
   assert.equal(await page.locator(".opening").count(), 0);
+  // The first authenticated frame must be the opening, even on a slow catalog.
+  await page.evaluate(() => {
+    const request = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      if (args[0] === "/awards.json") {
+        await new Promise((resolve) => (window.releaseCatalog = resolve));
+        window.fetch = request;
+      }
+      return request(...args);
+    };
+  });
   await choose(key);
+  await page.waitForFunction(() => !!window.releaseCatalog, null, {
+    timeout: 45000,
+  });
+  await page.waitForTimeout(500);
+  assert(await page.locator("#gate").isVisible());
+  assert(!(await page.locator("#waiting").isVisible()));
+  assert(!(await page.locator("#demo-label").isVisible()));
+  await page.evaluate(() => window.releaseCatalog());
   await page.locator(".opening").waitFor({ timeout: 45000 });
   assert.equal(await getPrivate(page), 200);
   const locked = await ctx.newPage();
