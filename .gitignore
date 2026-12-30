@@ -14,3 +14,4 @@ rehearse.mjs
 *.key
 *.zip.gpg.tmp
 *.mogg
+*.csv
